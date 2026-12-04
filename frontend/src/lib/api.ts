@@ -7,11 +7,19 @@ const IS_MOCK = import.meta.env.VITE_MOCK === 'true'
 const PUBLIC_PATHS = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha']
 const SESSION_PROBE_URL = '/auth/me'
 
+async function mockAdapter(config: InternalAxiosRequestConfig) {
+  const { mockHandle } = await import('./mock-handler')
+  const response = mockHandle(config)
+  if (response) return response
+  return Promise.reject(new Error(`Mock: rota não mapeada — ${config.url}`))
+}
+
 export const api = axios.create({
   baseURL: IS_MOCK ? '/mock' : `${import.meta.env.VITE_API_URL}/api/v1`,
   withCredentials: !IS_MOCK,
   withXSRFToken: !IS_MOCK,
   headers: { Accept: 'application/json' },
+  ...(IS_MOCK ? { adapter: mockAdapter } : {}),
 })
 
 export function fetchCsrfCookie(): Promise<unknown> {
@@ -19,25 +27,7 @@ export function fetchCsrfCookie(): Promise<unknown> {
   return axios.get(`${import.meta.env.VITE_API_URL}/sanctum/csrf-cookie`, { withCredentials: true })
 }
 
-if (IS_MOCK) {
-  api.interceptors.request.use(async (config) => {
-    const { mockHandle } = await import('./mock-handler')
-    const response = mockHandle(config)
-    if (response) {
-      const error = new axios.Cancel('mock')
-      ;(error as unknown as Record<string, unknown>).__mock_response = response
-      return Promise.reject(error)
-    }
-    return config
-  })
-
-  api.interceptors.response.use(undefined, (error: unknown) => {
-    if (axios.isCancel(error) && (error as unknown as Record<string, unknown>).__mock_response) {
-      return Promise.resolve((error as unknown as Record<string, unknown>).__mock_response)
-    }
-    return Promise.reject(error)
-  })
-} else {
+if (!IS_MOCK) {
   type RetriableConfig = InternalAxiosRequestConfig & { csrfRetried?: boolean }
 
   api.interceptors.response.use(undefined, async (error: AxiosError) => {
