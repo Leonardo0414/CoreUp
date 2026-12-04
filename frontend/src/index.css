@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #EEF5FF;
+  --color-primary-100: #DCEBFF;
+  --color-primary-200: #BFDBFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-400: #4FA3FF;
+  --color-primary-500: #1F7BFF;
+  --color-primary-600: #0B63F6;
+  --color-primary-700: #0A4FD1;
+  --color-bg-app: #F5F8FD;
+  --color-bg-sidebar: #F8FAFE;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3F6FB;
+  --color-border: #E4EAF3;
+  --color-border-strong: #CBD5E1;
+  --color-text-strong: #0B1220;
+  --color-text: #1E293B;
+  --color-text-muted: #64748B;
+  --color-text-disabled: #A0AEC0;
+  --color-track: #E6ECF4;
+  --color-success-50: #E9F8EE;
+  --color-success-500: #22A55A;
+  --color-success-600: #178A47;
+  --color-warning-50: #FFF6DB;
+  --color-warning-500: #F5B400;
+  --color-danger-50: #FDE8EA;
+  --color-danger-400: #F47C86;
+  --color-danger-600: #DC2F3C;
+  --color-cardio-50: #F1ECFF;
+  --color-cardio-500: #7C5CFA;
+  --color-carb-50: #FFF1E2;
+  --color-carb-500: #F59A23;
+  --color-rest-50: #F1F3F7;
+  --color-rest-500: #475569;
+  --color-notification: #1F7BFF;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 40, 90, .05);
+  --shadow-card: 0 4px 20px rgba(15, 60, 140, .06);
+  --shadow-raised: 0 10px 30px rgba(15, 60, 140, .10);
+  --shadow-button: 0 6px 16px rgba(11, 99, 246, .30);
+
+  --text-display: 52px;
+  --text-display--line-height: 62px;
+  --text-logo: 42px;
+  --text-logo--line-height: 48px;
+  --text-lead: 22px;
+  --text-lead--line-height: 32px;
+  --text-auth-title: 44px;
+  --text-auth-title--line-height: 52px;
+  --text-h1: 36px;
+  --text-h1--line-height: 44px;
+  --text-subtitle: 18px;
+  --text-subtitle--line-height: 26px;
+  --text-name: 32px;
+  --text-name--line-height: 40px;
+  --text-highlight: 26px;
+  --text-highlight--line-height: 32px;
+  --text-stat: 28px;
+  --text-stat--line-height: 34px;
+  --text-item: 16px;
+  --text-item--line-height: 22px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-button-lg: 22px;
+  --text-button-lg--line-height: 24px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+
+  --container-hero: 540px;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  @apply bg-bg-app font-sans text-text antialiased;
+}

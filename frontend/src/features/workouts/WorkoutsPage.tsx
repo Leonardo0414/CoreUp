@@ -1,0 +1,52 @@
+import { useParams } from 'react-router'
+import { Card } from '../../components/ui/Card'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { NotFoundPage } from '../../NotFoundPage'
+import { useWorkouts } from './api'
+import { WorkoutCard } from './WorkoutCard'
+import { WorkoutDetailCard } from './WorkoutDetailCard'
+
+export function WorkoutsPage() {
+  const { workoutId } = useParams()
+  const { data: workouts, isPending, isError } = useWorkouts()
+
+  const header = (
+    <PageHeader
+      title="Meus Treinos"
+      subtitle="Gerencie seus treinos, visualize os detalhes e inicie sua próxima sessão."
+    />
+  )
+
+  if (isPending || isError || workouts.length === 0) {
+    const message = isPending
+      ? 'Carregando treinos...'
+      : isError
+        ? 'Não foi possível carregar os treinos.'
+        : 'Você ainda não tem treinos.'
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        <Card className="text-text-muted">{message}</Card>
+      </div>
+    )
+  }
+
+  const selected = workoutId ? workouts.find((w) => String(w.id) === workoutId) : workouts[0]
+  if (!selected) return <NotFoundPage />
+
+  return (
+    <div className="flex flex-col gap-6">
+      {header}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <Card padding="none" className="flex flex-col gap-4 p-4 lg:col-span-5">
+          {workouts.map((workout) => (
+            <WorkoutCard key={workout.id} workout={workout} selected={workout.id === selected.id} />
+          ))}
+        </Card>
+        <div className="lg:col-span-7">
+          <WorkoutDetailCard workoutId={selected.id} />
+        </div>
+      </div>
+    </div>
+  )
+}
