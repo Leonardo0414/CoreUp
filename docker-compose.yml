@@ -1,32 +1,42 @@
 services:
-  app:
-    build: docker/php
-    user: "1000:1000"
+  db:
+    image: postgres:17
     environment:
-      HOME: /tmp
-    command: php artisan serve --host=0.0.0.0 --port=8000
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - ./backend:/var/www/backend
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    env_file: ./api/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
 
-  db:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: coreup
-      POSTGRES_USER: coreup
-      POSTGRES_PASSWORD: secret
+  web:
+    image: node:22
+    working_dir: /app
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_URL: http://localhost:8000
     ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U coreup -d coreup"]
-      interval: 5s
-      retries: 10
+      - "5173:5173"
+    depends_on:
+      - api
 
 volumes:
   pgdata:

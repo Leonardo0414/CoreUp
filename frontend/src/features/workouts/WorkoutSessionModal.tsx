@@ -2,7 +2,7 @@ import { CheckCircle2, Loader2, Play, Square, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { formatDuration } from '../../lib/format'
+import { formatDuration, formatTime } from '../../lib/format'
 import type { WorkoutSummary } from '../../types/api'
 import { useActiveSession, useCancelSession, useFinishSession, useStartSession } from './sessionApi'
 
@@ -95,7 +95,7 @@ export function WorkoutSessionModal({ workout, onClose }: Props) {
               <p className="text-body font-medium text-success-600">Treino em andamento</p>
             </div>
             <p className="text-body text-text-muted">
-              Iniciado em: <strong className="text-text-strong">{new Date(session.started_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</strong>
+              Iniciado em: <strong className="text-text-strong">{formatTime(session.started_at)}</strong>
             </p>
             {error && <p className="text-caption text-danger-600">{error}</p>}
             <div className="flex gap-3">

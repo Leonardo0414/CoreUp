@@ -17,6 +17,15 @@ export type User = {
   avatar_url: string | null
   gender: Gender
   is_premium: boolean
+  role: UserRole
+}
+
+export type UserRole = 'user' | 'admin'
+
+export type AuthTokenResponse = {
+  token: string
+  token_type: string
+  user: User
 }
 
 export type RegistrationGoal = 'gain_muscle' | 'lose_weight' | 'improve_conditioning' | 'maintain_health'
@@ -379,4 +388,65 @@ export type SearchResults = {
   exercises: Array<{ id: number; slug: string; name: string }>
   meals: Array<{ id: number; type: MealType; eaten_on: string; description: string | null; calories: number }>
   goals: Array<{ id: number; title: string }>
+}
+
+// ── Admin (catálogo) ──────────────────────────────────────────────────────────
+
+export type PaginationMeta = {
+  current_page: number
+  last_page: number
+  per_page: number
+  total: number
+}
+
+export type Paginated<T> = { data: T[]; meta: PaginationMeta }
+
+export type AdminMuscleGroup = {
+  id: number
+  slug: string
+  name: string
+  is_active: boolean
+  exercises_count: number
+}
+
+export type MuscleGroupPayload = { name: string; is_active: boolean }
+
+export type AdminExerciseMuscle = { id: number; slug: string; name: string; role: MuscleRole }
+
+export type AdminExercise = {
+  id: number
+  slug: string
+  name: string
+  description: string | null
+  unit: ExerciseUnit
+  suggested_sets_min: number | null
+  suggested_sets_max: number | null
+  suggested_reps_min: number | null
+  suggested_reps_max: number | null
+  tips: string[]
+  thumbnail_url: string | null
+  female_image_url: string | null
+  male_image_url: string | null
+  female_video_url: string | null
+  male_video_url: string | null
+  muscle_groups: AdminExerciseMuscle[]
+  is_active: boolean
+}
+
+export type ExercisePayload = {
+  name: string
+  description: string | null
+  unit: ExerciseUnit
+  suggested_sets_min: number | null
+  suggested_sets_max: number | null
+  suggested_reps_min: number | null
+  suggested_reps_max: number | null
+  tips: string[]
+  thumbnail_url: string | null
+  female_image_url: string | null
+  male_image_url: string | null
+  female_video_url: string | null
+  male_video_url: string | null
+  muscle_groups: { id: number; role: MuscleRole }[]
+  is_active: boolean
 }

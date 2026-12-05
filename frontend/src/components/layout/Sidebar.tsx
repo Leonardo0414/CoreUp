@@ -1,4 +1,4 @@
-import { BarChart3, Calendar, House, LogOut, User, Utensils } from 'lucide-react'
+import { BarChart3, Calendar, House, LogOut, Shield, User, Utensils } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../features/auth/AuthContext'
 import { cn } from '../../lib/cn'
@@ -19,12 +19,15 @@ const navItems: NavItem[] = [
   { to: '/perfil', label: 'Perfil', icon: User },
 ]
 
+const adminItem: NavItem = { to: '/admin/exercicios', label: 'Administração', icon: Shield, alsoActiveOn: '/admin' }
+
 const itemClasses =
   'flex h-12 w-full cursor-pointer items-center gap-4 rounded-md px-4 text-lg transition-colors max-lg:justify-center max-lg:px-0'
 
 export function Sidebar() {
   const { pathname } = useLocation()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
+  const items = user?.role === 'admin' ? [...navItems, adminItem] : navItems
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -40,7 +43,7 @@ export function Sidebar() {
       </div>
       <nav aria-label="Menu principal" className="relative mt-14">
         <ul className="flex flex-col gap-2">
-          {navItems.map(({ to, label, icon: Icon, alsoActiveOn }) => (
+          {items.map(({ to, label, icon: Icon, alsoActiveOn }) => (
             <li key={to}>
               <NavLink
                 to={to}
