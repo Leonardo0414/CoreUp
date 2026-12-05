@@ -14,11 +14,23 @@ use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
+    /**
+     * Retorna o perfil do usuário (GET /profile).
+     *
+     * @param  Request  $request
+     * @return ProfileResource
+     */
     public function show(Request $request): ProfileResource
     {
         return $this->resource($request->user());
     }
 
+    /**
+     * Atualiza os dados do perfil (PATCH /profile).
+     *
+     * @param  UpdateProfileRequest  $request
+     * @return ProfileResource
+     */
     public function update(UpdateProfileRequest $request): ProfileResource
     {
         $user = $request->user();
@@ -43,7 +55,7 @@ class ProfileController extends Controller
         $user = $request->user();
         $user->update(['password' => $request->validated('password')]);
 
-        DB::table(config('session.table', 'sessions'))
+        DB::table(config('session.table'))
             ->where('user_id', $user->id)
             ->where('id', '!=', $request->session()->getId())
             ->delete();
@@ -53,6 +65,12 @@ class ProfileController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Atualiza as preferências do perfil (PATCH /profile/settings).
+     *
+     * @param  UpdateSettingsRequest  $request
+     * @return ProfileResource
+     */
     public function updateSettings(UpdateSettingsRequest $request): ProfileResource
     {
         $user = $request->user();
@@ -64,6 +82,12 @@ class ProfileController extends Controller
         return $this->resource($user);
     }
 
+    /**
+     * Monta o resource do perfil com as relações necessárias.
+     *
+     * @param  User  $user
+     * @return ProfileResource
+     */
     private function resource(User $user): ProfileResource
     {
         return ProfileResource::make($user->load(['profile', 'latestBodyMeasurement']));

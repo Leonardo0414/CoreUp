@@ -3,48 +3,38 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Search\SearchRequest;
+use App\Models\Exercise;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class SearchController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    private const int RESULTS_PER_GROUP = 5;
+
+    public function index(SearchRequest $request): JsonResponse
     {
-        $request->validate(['q' => ['required', 'string', 'min:1', 'max:100']]);
-
-        $q = $request->string('q')->trim()->toString();
-        $like = "%{$q}%";
+        $like = $request->likeTerm();
         $user = $request->user();
-
-        $workouts = $user->workouts()
-            ->where('name', 'ilike', $like)
-            ->limit(5)
-            ->get(['id', 'letter', 'name']);
-
-        $exercises = \App\Models\Exercise::where('name', 'ilike', $like)
-            ->limit(5)
-            ->get(['id', 'slug', 'name']);
-
-        $meals = $user->meals()
-            ->where(function ($query) use ($like) {
-                $query->where('description', 'ilike', $like)
-                      ->orWhere('type', 'ilike', $like);
-            })
-            ->latest('eaten_on')
-            ->limit(5)
-            ->get(['id', 'type', 'eaten_on', 'description', 'calories']);
-
-        $goals = $user->goals()
-            ->where('title', 'ilike', $like)
-            ->limit(5)
-            ->get(['id', 'title']);
 
         return response()->json([
             'data' => [
-                'workouts' => $workouts,
-                'exercises' => $exercises,
-                'meals' => $meals,
-                'goals' => $goals,
+                'workouts' => $user->workouts()
+                    ->whereLike('name', $like)
+                    ->limit(self::RESULTS_PER_GROUP)
+                    ->get(['id', 'letter', 'name']),
+                'exercises' => Exercise::query()
+                    ->whereLike('name', $like)
+                    ->limit(self::RESULTS_PER_GROUP)
+                    ->get(['id', 'slug', 'name']),
+                'meals' => $user->meals()
+                    ->where(fn ($query) => $query->whereLike('description', $like)->orWhereLike('type', $like))
+                    ->latest('eaten_on')
+                    ->limit(self::RESULTS_PER_GROUP)
+                    ->get(['id', 'type', 'eaten_on', 'description', 'calories']),
+                'goals' => $user->goals()
+                    ->whereLike('title', $like)
+                    ->limit(self::RESULTS_PER_GROUP)
+                    ->get(['id', 'title']),
             ],
         ]);
     }

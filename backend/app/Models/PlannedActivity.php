@@ -16,6 +16,11 @@ class PlannedActivity extends Model
         'completed_at',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -26,11 +31,21 @@ class PlannedActivity extends Model
         ];
     }
 
+    /**
+     * User ao qual o registro pertence.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Workout ao qual o registro pertence.
+     *
+     * @return BelongsTo<Workout, $this>
+     */
     public function workout(): BelongsTo
     {
         return $this->belongsTo(Workout::class);

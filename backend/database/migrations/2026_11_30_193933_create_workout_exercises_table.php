@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela workout_exercises.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('workout_exercises', function (Blueprint $table) {
@@ -29,6 +34,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE workout_exercises ADD CONSTRAINT workout_exercises_rest_seconds_check CHECK (rest_seconds BETWEEN 0 AND 600)');
     }
 
+    /**
+     * Remove a tabela workout_exercises.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('workout_exercises');

@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela exercises.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('exercises', function (Blueprint $table) {
@@ -33,6 +38,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE exercises ADD CONSTRAINT exercises_suggested_reps_check CHECK (suggested_reps_min <= suggested_reps_max)');
     }
 
+    /**
+     * Remove a tabela exercises.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('exercises');

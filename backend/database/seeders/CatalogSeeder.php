@@ -84,6 +84,11 @@ class CatalogSeeder extends Seeder
         'mobilidade-de-quadril' => ['Mobilidade de quadril', 'glutes', ['hamstrings'], []],
     ];
 
+    /**
+     * Popula o banco com os dados do seeder.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $muscleIds = [];

@@ -10,11 +10,21 @@ use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (rota pública).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Normaliza nome (espaços) e e-mail (trim e minúsculas) antes da validação.
+     *
+     * @return void
+     */
     protected function prepareForValidation(): void
     {
         $this->merge([

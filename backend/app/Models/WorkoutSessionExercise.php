@@ -16,6 +16,11 @@ class WorkoutSessionExercise extends Model
         'load_kg',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -27,11 +32,21 @@ class WorkoutSessionExercise extends Model
         ];
     }
 
+    /**
+     * WorkoutSession ao qual o registro pertence.
+     *
+     * @return BelongsTo<WorkoutSession, $this>
+     */
     public function workoutSession(): BelongsTo
     {
         return $this->belongsTo(WorkoutSession::class);
     }
 
+    /**
+     * Exercise ao qual o registro pertence.
+     *
+     * @return BelongsTo<Exercise, $this>
+     */
     public function exercise(): BelongsTo
     {
         return $this->belongsTo(Exercise::class);

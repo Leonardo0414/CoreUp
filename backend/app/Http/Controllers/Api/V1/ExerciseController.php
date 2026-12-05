@@ -12,11 +12,17 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ExerciseController extends Controller
 {
+    /**
+     * Lista os exercícios do catálogo (GET /exercises).
+     *
+     * @param  ListExercisesRequest  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(ListExercisesRequest $request): AnonymousResourceCollection
     {
         $exercises = Exercise::query()
             ->with('muscleGroups')
-            ->when($request->validated('search'), fn ($query, string $search) => $query->whereLike('name', '%'.addcslashes($search, '\\%_').'%'))
+            ->when($request->validated('search'), fn ($query, string $search) => $query->nameLike($search))
             ->when($request->validated('muscle_group'), fn ($query, string $slug) => $query->whereRelation('muscleGroups', 'slug', $slug))
             ->orderBy('name')
             ->get();
@@ -24,6 +30,13 @@ class ExerciseController extends Controller
         return ExerciseResource::collection($exercises);
     }
 
+    /**
+     * Detalha um exercício (GET /exercises/{exercise}).
+     *
+     * @param  ShowExerciseRequest  $request
+     * @param  Exercise  $exercise
+     * @return ExerciseDetailResource
+     */
     public function show(ShowExerciseRequest $request, Exercise $exercise): ExerciseDetailResource
     {
         $exercise->load('muscleGroups');

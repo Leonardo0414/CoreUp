@@ -18,6 +18,11 @@ class EvolutionPeriodRequest extends FormRequest
         'v1.evolution.monthly-performance' => [['3m', '6m', '12m'], '3m'],
     ];
 
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
@@ -33,6 +38,11 @@ class EvolutionPeriodRequest extends FormRequest
         ];
     }
 
+    /**
+     * Período validado ou o padrão da rota atual.
+     *
+     * @return string
+     */
     public function period(): string
     {
         return $this->validated('period') ?? self::PERIODS[$this->route()->getName()][1];

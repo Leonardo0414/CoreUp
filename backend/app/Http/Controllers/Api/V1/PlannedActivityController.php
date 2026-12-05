@@ -20,8 +20,19 @@ use Illuminate\Validation\ValidationException;
  */
 class PlannedActivityController extends Controller
 {
-    public function __construct(private PlanningService $planning) {}
+    /**
+     * Injeta o serviço de planejamento.
+     *
+     * @param  PlanningService  $planning
+     */
+    public function __construct(private readonly PlanningService $planning) {}
 
+    /**
+     * Lista as atividades planejadas do intervalo (GET /planned-activities).
+     *
+     * @param  ListPlannedActivitiesRequest  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(ListPlannedActivitiesRequest $request): AnonymousResourceCollection
     {
         return PlannedActivityResource::collection(
@@ -29,6 +40,12 @@ class PlannedActivityController extends Controller
         );
     }
 
+    /**
+     * Cria uma atividade planejada (POST /planned-activities).
+     *
+     * @param  SavePlannedActivityRequest  $request
+     * @return JsonResponse
+     */
     public function store(SavePlannedActivityRequest $request): JsonResponse
     {
         $activity = $request->user()->plannedActivities()->create($this->attributes($request));
@@ -36,14 +53,27 @@ class PlannedActivityController extends Controller
         return $this->resource($request, $activity)->response()->setStatusCode(Response::HTTP_CREATED);
     }
 
+    /**
+     * Atualiza uma atividade planejada (PUT /planned-activities/{activity}).
+     *
+     * @param  SavePlannedActivityRequest  $request
+     * @param  PlannedActivity  $activity
+     * @return PlannedActivityResource
+     */
     public function update(SavePlannedActivityRequest $request, PlannedActivity $activity): PlannedActivityResource
     {
-        $typeChanged = $activity->type->value !== $request->validated('type');
+        $typeChanged = $activity->type !== $request->enum('type', ActivityType::class);
         $activity->update($this->attributes($request) + ($typeChanged ? ['completed_at' => null] : []));
 
         return $this->resource($request, $activity);
     }
 
+    /**
+     * Remove uma atividade planejada (DELETE /planned-activities/{activity}).
+     *
+     * @param  PlannedActivity  $activity
+     * @return Response
+     */
     public function destroy(PlannedActivity $activity): Response
     {
         $activity->delete();
@@ -62,6 +92,13 @@ class PlannedActivityController extends Controller
         return $this->resource($request, $activity);
     }
 
+    /**
+     * Desmarca a conclusão da atividade (DELETE /planned-activities/{activity}/complete).
+     *
+     * @param  Request  $request
+     * @param  PlannedActivity  $activity
+     * @return PlannedActivityResource
+     */
     public function uncomplete(Request $request, PlannedActivity $activity): PlannedActivityResource
     {
         $this->ensureManual($activity);
@@ -70,6 +107,12 @@ class PlannedActivityController extends Controller
         return $this->resource($request, $activity);
     }
 
+    /**
+     * Garante que a atividade é cardio ou descanso (conclusão manual); senão lança 422.
+     *
+     * @param  PlannedActivity  $activity
+     * @return void
+     */
     private function ensureManual(PlannedActivity $activity): void
     {
         if (! in_array($activity->type, [ActivityType::Cardio, ActivityType::Rest], true)) {
@@ -82,16 +125,23 @@ class PlannedActivityController extends Controller
      */
     private function attributes(SavePlannedActivityRequest $request): array
     {
-        $type = $request->validated('type');
+        $type = $request->enum('type', ActivityType::class);
 
         return [
             'date' => $request->validated('date'),
             'type' => $type,
-            'workout_id' => $type === 'workout' ? $request->validated('workout_id') : null,
-            'duration_minutes' => $type === 'cardio' ? $request->validated('duration_minutes') : null,
+            'workout_id' => $type === ActivityType::Workout ? $request->validated('workout_id') : null,
+            'duration_minutes' => $type === ActivityType::Cardio ? $request->validated('duration_minutes') : null,
         ];
     }
 
+    /**
+     * Monta o resource da atividade com o status de conclusão.
+     *
+     * @param  Request  $request
+     * @param  PlannedActivity  $activity
+     * @return PlannedActivityResource
+     */
     private function resource(Request $request, PlannedActivity $activity): PlannedActivityResource
     {
         $activity->load('workout:id,letter,name,estimated_minutes');

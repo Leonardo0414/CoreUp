@@ -8,6 +8,11 @@ use Illuminate\Validation\Rules\Password;
 
 class UpdatePasswordRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;

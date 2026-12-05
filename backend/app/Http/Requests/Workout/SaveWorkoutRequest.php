@@ -9,11 +9,21 @@ use Illuminate\Validation\Rule;
 
 class SaveWorkoutRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Normaliza a letra (trim e maiúscula) antes da validação.
+     *
+     * @return void
+     */
     protected function prepareForValidation(): void
     {
         if (is_string($this->letter)) {

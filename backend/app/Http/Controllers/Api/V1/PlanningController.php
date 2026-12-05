@@ -12,11 +12,23 @@ use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class PlanningController extends Controller
 {
-    public function __construct(private PlanningService $planning) {}
+    /**
+     * Injeta o serviço de planejamento.
+     *
+     * @param  PlanningService  $planning
+     */
+    public function __construct(private readonly PlanningService $planning) {}
 
+    /**
+     * Lista as próximas atividades (GET /planning/upcoming).
+     *
+     * @param  UpcomingRequest  $request
+     * @return AnonymousResourceCollection
+     */
     public function upcoming(UpcomingRequest $request): AnonymousResourceCollection
     {
         return PlannedActivityResource::collection(
@@ -24,6 +36,12 @@ class PlanningController extends Controller
         );
     }
 
+    /**
+     * Resumo da semana (GET /planning/week-summary).
+     *
+     * @param  WeekSummaryRequest  $request
+     * @return JsonResponse
+     */
     public function weekSummary(WeekSummaryRequest $request): JsonResponse
     {
         $start = $request->validated('week_start')
@@ -43,7 +61,7 @@ class PlanningController extends Controller
         $existing = $this->planning->countInWeek($user, $start);
 
         if ($existing > 0 && ! $request->boolean('replace')) {
-            return response()->json(['message' => 'Já existem atividades nesta semana.', 'existing_count' => $existing], 409);
+            return response()->json(['message' => 'Já existem atividades nesta semana.', 'existing_count' => $existing], Response::HTTP_CONFLICT);
         }
 
         return PlannedActivityResource::collection($this->planning->planWeek($user, $start));

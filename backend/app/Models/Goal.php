@@ -18,6 +18,11 @@ class Goal extends Model
         'achieved_at',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -30,6 +35,11 @@ class Goal extends Model
         ];
     }
 
+    /**
+     * User ao qual o registro pertence.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

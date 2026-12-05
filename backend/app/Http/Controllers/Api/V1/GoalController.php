@@ -20,6 +20,12 @@ use Illuminate\Support\Facades\Gate;
  */
 class GoalController extends Controller
 {
+    /**
+     * Lista as metas do usuário (GET /goals).
+     *
+     * @param  Request  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         return GoalResource::collection(
@@ -27,6 +33,12 @@ class GoalController extends Controller
         );
     }
 
+    /**
+     * Cria uma meta (POST /goals).
+     *
+     * @param  SaveGoalRequest  $request
+     * @return JsonResponse
+     */
     public function store(SaveGoalRequest $request): JsonResponse
     {
         $user = $request->user();
@@ -61,6 +73,13 @@ class GoalController extends Controller
         return GoalResource::make($goal);
     }
 
+    /**
+     * Define a meta como principal (POST /goals/{goal}/make-primary).
+     *
+     * @param  Request  $request
+     * @param  Goal  $goal
+     * @return GoalResource
+     */
     public function makePrimary(Request $request, Goal $goal): GoalResource
     {
         DB::transaction(fn () => $this->makePrimaryFor($request->user(), $goal));
@@ -68,6 +87,12 @@ class GoalController extends Controller
         return GoalResource::make($goal);
     }
 
+    /**
+     * Remove uma meta (DELETE /goals/{goal}).
+     *
+     * @param  Goal  $goal
+     * @return Response
+     */
     public function destroy(Goal $goal): Response
     {
         Gate::authorize('delete', $goal);
@@ -76,6 +101,13 @@ class GoalController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Marca a meta como principal e desmarca as demais do usuário.
+     *
+     * @param  User  $user
+     * @param  Goal  $goal
+     * @return void
+     */
     private function makePrimaryFor(User $user, Goal $goal): void
     {
         $user->goals()->whereKeyNot($goal->id)->where('is_primary', true)->update(['is_primary' => false]);

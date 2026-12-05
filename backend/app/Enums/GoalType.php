@@ -11,6 +11,11 @@ enum GoalType: string
     case MaintainHealth = 'maintain_health';
     case Custom = 'custom';
 
+    /**
+     * Rótulo em pt-BR do tipo de meta.
+     *
+     * @return string
+     */
     public function label(): string
     {
         return match ($this) {

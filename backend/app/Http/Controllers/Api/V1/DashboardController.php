@@ -9,8 +9,19 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(private DashboardService $service) {}
+    /**
+     * Injeta o serviço do dashboard.
+     *
+     * @param  DashboardService  $service
+     */
+    public function __construct(private readonly DashboardService $service) {}
 
+    /**
+     * Retorna os dados da tela Início (GET /dashboard).
+     *
+     * @param  Request  $request
+     * @return JsonResponse
+     */
     public function index(Request $request): JsonResponse
     {
         return response()->json(['data' => $this->service->build($request->user())]);

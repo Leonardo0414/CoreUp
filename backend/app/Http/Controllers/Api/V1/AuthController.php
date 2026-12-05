@@ -23,6 +23,12 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /**
+     * Cadastra o usuário e inicia a sessão (POST /auth/register).
+     *
+     * @param  RegisterRequest  $request
+     * @return JsonResponse
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $user = DB::transaction(function () use ($request) {
@@ -49,6 +55,12 @@ class AuthController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
+    /**
+     * Autentica o usuário pela sessão (POST /auth/login).
+     *
+     * @param  LoginRequest  $request
+     * @return UserResource
+     */
     public function login(LoginRequest $request): UserResource
     {
         if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
@@ -62,6 +74,12 @@ class AuthController extends Controller
         return UserResource::make($request->user()->load('profile'));
     }
 
+    /**
+     * Encerra a sessão do usuário (POST /auth/logout).
+     *
+     * @param  Request  $request
+     * @return Response
+     */
     public function logout(Request $request): Response
     {
         Auth::guard('web')->logout();
@@ -71,11 +89,23 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Retorna o usuário logado (GET /auth/me).
+     *
+     * @param  Request  $request
+     * @return UserResource
+     */
     public function me(Request $request): UserResource
     {
         return UserResource::make($request->user()->load('profile'));
     }
 
+    /**
+     * Envia o link de redefinição de senha (POST /auth/forgot-password).
+     *
+     * @param  ForgotPasswordRequest  $request
+     * @return JsonResponse
+     */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         Password::sendResetLink($request->only('email'));
@@ -85,6 +115,12 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Redefine a senha com o token recebido (POST /auth/reset-password).
+     *
+     * @param  ResetPasswordRequest  $request
+     * @return JsonResponse
+     */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
         $status = Password::reset(
@@ -95,7 +131,7 @@ class AuthController extends Controller
                     'remember_token' => Str::random(60),
                 ])->save();
 
-                DB::table('sessions')->where('user_id', $user->id)->delete();
+                DB::table(config('session.table'))->where('user_id', $user->id)->delete();
 
                 event(new PasswordReset($user));
             },

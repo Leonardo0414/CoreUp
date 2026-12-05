@@ -19,8 +19,19 @@ use Illuminate\Support\Facades\DB;
  */
 class BodyMeasurementController extends Controller
 {
-    public function __construct(private EvolutionService $evolution) {}
+    /**
+     * Injeta o serviço de evolução.
+     *
+     * @param  EvolutionService  $evolution
+     */
+    public function __construct(private readonly EvolutionService $evolution) {}
 
+    /**
+     * Lista as medidas corporais do usuário (GET /body-measurements).
+     *
+     * @param  ListBodyMeasurementsRequest  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(ListBodyMeasurementsRequest $request): AnonymousResourceCollection
     {
         $user = $request->user()->loadMissing('profile');
@@ -51,6 +62,13 @@ class BodyMeasurementController extends Controller
             ->setStatusCode($measurement->wasRecentlyCreated ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
+    /**
+     * Atualiza uma medida corporal (PUT /body-measurements/{measurement}).
+     *
+     * @param  SaveBodyMeasurementRequest  $request
+     * @param  BodyMeasurement  $measurement
+     * @return BodyMeasurementResource
+     */
     public function update(SaveBodyMeasurementRequest $request, BodyMeasurement $measurement): BodyMeasurementResource
     {
         DB::transaction(function () use ($request, $measurement) {
@@ -61,6 +79,12 @@ class BodyMeasurementController extends Controller
         return $this->resource($request, $measurement);
     }
 
+    /**
+     * Remove uma medida corporal (DELETE /body-measurements/{measurement}).
+     *
+     * @param  BodyMeasurement  $measurement
+     * @return Response
+     */
     public function destroy(BodyMeasurement $measurement): Response
     {
         $measurement->delete();

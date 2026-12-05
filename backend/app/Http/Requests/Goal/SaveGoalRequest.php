@@ -12,6 +12,11 @@ class SaveGoalRequest extends FormRequest
 {
     public const MAX_ACTIVE = 5;
 
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;

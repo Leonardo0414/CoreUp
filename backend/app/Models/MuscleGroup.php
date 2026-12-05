@@ -12,6 +12,11 @@ class MuscleGroup extends Model
         'name',
     ];
 
+    /**
+     * Registros de Exercise relacionados.
+     *
+     * @return BelongsToMany<Exercise, $this>
+     */
     public function exercises(): BelongsToMany
     {
         return $this->belongsToMany(Exercise::class)->withPivot('role', 'position');

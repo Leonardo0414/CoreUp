@@ -19,6 +19,11 @@ class WorkoutSession extends Model
         'total_volume_kg',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -30,16 +35,31 @@ class WorkoutSession extends Model
         ];
     }
 
+    /**
+     * User ao qual o registro pertence.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Workout ao qual o registro pertence.
+     *
+     * @return BelongsTo<Workout, $this>
+     */
     public function workout(): BelongsTo
     {
         return $this->belongsTo(Workout::class);
     }
 
+    /**
+     * Registros de WorkoutSessionExercise relacionados.
+     *
+     * @return HasMany<WorkoutSessionExercise, $this>
+     */
     public function workoutSessionExercises(): HasMany
     {
         return $this->hasMany(WorkoutSessionExercise::class)->orderBy('position');

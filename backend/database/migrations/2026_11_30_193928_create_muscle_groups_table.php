@@ -6,6 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela muscle_groups.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('muscle_groups', function (Blueprint $table) {
@@ -16,6 +21,11 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Remove a tabela muscle_groups.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('muscle_groups');

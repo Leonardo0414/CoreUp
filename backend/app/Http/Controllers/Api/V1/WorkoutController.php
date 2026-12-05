@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\DB;
  */
 class WorkoutController extends Controller
 {
+    /**
+     * Lista os treinos do usuário (GET /workouts).
+     *
+     * @param  Request  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $workouts = $request->user()->workouts()
@@ -28,11 +34,23 @@ class WorkoutController extends Controller
         return WorkoutSummaryResource::collection($workouts);
     }
 
+    /**
+     * Detalha um treino com os exercícios (GET /workouts/{workout}).
+     *
+     * @param  Workout  $workout
+     * @return WorkoutResource
+     */
     public function show(Workout $workout): WorkoutResource
     {
         return WorkoutResource::make($workout->load('workoutExercises.exercise'));
     }
 
+    /**
+     * Cria um treino com os exercícios (POST /workouts).
+     *
+     * @param  SaveWorkoutRequest  $request
+     * @return JsonResponse
+     */
     public function store(SaveWorkoutRequest $request): JsonResponse
     {
         $workout = DB::transaction(function () use ($request) {
@@ -47,6 +65,13 @@ class WorkoutController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
+    /**
+     * Atualiza um treino e seus exercícios (PUT /workouts/{workout}).
+     *
+     * @param  SaveWorkoutRequest  $request
+     * @param  Workout  $workout
+     * @return WorkoutResource
+     */
     public function update(SaveWorkoutRequest $request, Workout $workout): WorkoutResource
     {
         DB::transaction(function () use ($request, $workout) {
@@ -57,6 +82,12 @@ class WorkoutController extends Controller
         return WorkoutResource::make($workout->load('workoutExercises.exercise'));
     }
 
+    /**
+     * Remove um treino (DELETE /workouts/{workout}).
+     *
+     * @param  Workout  $workout
+     * @return Response
+     */
     public function destroy(Workout $workout): Response
     {
         // workout_sessions.workout_id é nullOnDelete: o histórico permanece.

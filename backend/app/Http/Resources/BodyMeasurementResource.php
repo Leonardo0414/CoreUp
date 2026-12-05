@@ -40,6 +40,12 @@ class BodyMeasurementResource extends JsonResource
         ];
     }
 
+    /**
+     * Converte o valor decimal para float, mantendo null.
+     *
+     * @param mixed $value
+     * @return float|null
+     */
     private function decimal(mixed $value): ?float
     {
         return $value === null ? null : (float) $value;

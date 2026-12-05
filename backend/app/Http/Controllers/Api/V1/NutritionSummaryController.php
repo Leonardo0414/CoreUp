@@ -10,6 +10,13 @@ use Illuminate\Http\JsonResponse;
 
 class NutritionSummaryController extends Controller
 {
+    /**
+     * Resumo nutricional do dia (GET /nutrition/daily-summary).
+     *
+     * @param  DailySummaryRequest  $request
+     * @param  NutritionSummaryService  $nutrition
+     * @return JsonResponse
+     */
     public function dailySummary(DailySummaryRequest $request, NutritionSummaryService $nutrition): JsonResponse
     {
         $user = $request->user()->loadMissing('profile');
