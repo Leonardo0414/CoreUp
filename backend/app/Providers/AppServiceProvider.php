@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -28,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! app()->isProduction());
+
+        Gate::define('access-admin', fn (User $user) => $user->role === 'admin');
 
         // Isolamento (RN-57): recursos do usuário são resolvidos pela relação; de outro usuário → 404.
         Route::bind('workout', fn (string $value) => request()->user()->workouts()->findOrFail($value));

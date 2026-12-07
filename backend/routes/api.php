@@ -34,6 +34,16 @@ Route::prefix('v1')->name('v1.')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('admin/overview', function () {
+            return response()->json([
+                'data' => [
+                    'users_count' => \App\Models\User::count(),
+                    'exercises_count' => \App\Models\Exercise::count(),
+                ],
+            ]);
+        })->middleware('can:access-admin')->name('admin.overview');
+
         Route::get('search', [SearchController::class, 'index'])->name('search');
 
         Route::apiResource('workouts', WorkoutController::class)->where(['workout' => '[0-9]+']);
