@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela profiles.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('profiles', function (Blueprint $table) {
@@ -30,6 +35,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE profiles ADD CONSTRAINT profiles_weekly_workout_goal_check CHECK (weekly_workout_goal BETWEEN 1 AND 14)');
     }
 
+    /**
+     * Remove a tabela profiles.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('profiles');

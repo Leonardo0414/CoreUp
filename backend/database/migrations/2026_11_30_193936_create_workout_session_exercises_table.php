@@ -6,6 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela workout_session_exercises.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('workout_session_exercises', function (Blueprint $table) {
@@ -23,6 +28,11 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Remove a tabela workout_session_exercises.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('workout_session_exercises');

@@ -243,180 +243,21 @@ export function EvolutionPage() {
 
       {!isLoading && hasData && (
         <>
-          {/* ── StatCards ──────────────────────────────────────────────── */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard
-              icon={Scale}
-              label="Peso atual"
-              value={current?.weight_kg != null ? `${formatNumber(current.weight_kg, 1)} kg` : '—'}
-              trend={buildTrend(changes?.weight_kg, 'kg', weightPositive)}
-            />
-            <StatCard
-              icon={Ruler}
-              label="Cintura"
-              value={current?.waist_cm != null ? `${formatNumber(current.waist_cm, 1)} cm` : '—'}
-              trend={buildTrend(changes?.waist_cm, 'cm', 'down')}
-            />
-            <StatCard
-              icon={Dumbbell}
-              label="Braço"
-              value={current?.arm_cm != null ? `${formatNumber(current.arm_cm, 1)} cm` : '—'}
-              trend={buildTrend(changes?.arm_cm, 'cm', 'up')}
-            />
-            <StatCard
-              icon={Activity}
-              label="Coxa"
-              value={current?.thigh_cm != null ? `${formatNumber(current.thigh_cm, 1)} cm` : '—'}
-              trend={buildTrend(changes?.thigh_cm, 'cm', 'down')}
-            />
-            <StatCard
-              icon={Calculator}
-              label="IMC"
-              value={current?.bmi != null ? formatNumber(current.bmi, 1) : '—'}
-              trend={buildTrend(changes?.bmi, '', 'down')}
-            />
-          </div>
+          <EvolutionStats overview={overview} weightPositive={weightPositive} />
 
-          {/* ── Charts ─────────────────────────────────────────────────── */}
           <div className="grid grid-cols-12 gap-4">
-            {/* Weight chart */}
             <div className="col-span-12 md:col-span-4">
-              <ChartCard title="Evolução do peso" periodLabel="Últimos 3 meses">
-                <div className="h-40">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={weightChart ?? []}
-                      margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="weightGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis
-                        dataKey="date"
-                        tick={{ fontSize: 10 }}
-                        tickFormatter={(v: string) => {
-                          const d = new Date(
-                            parseInt(v.slice(0, 4), 10),
-                            parseInt(v.slice(5, 7), 10) - 1,
-                            parseInt(v.slice(8, 10), 10),
-                          )
-                          return `${d.getDate()}/${d.getMonth() + 1}`
-                        }}
-                        interval="preserveStartEnd"
-                      />
-                      <YAxis
-                        dataKey="weight_kg"
-                        tick={{ fontSize: 10 }}
-                        tickFormatter={(v: number) => `${formatNumber(v, 1)}`}
-                        domain={['auto', 'auto']}
-                      />
-                      <Tooltip content={<WeightTooltip />} />
-                      <Area
-                        type="monotone"
-                        dataKey="weight_kg"
-                        stroke="#3b82f6"
-                        strokeWidth={2}
-                        fill="url(#weightGradient)"
-                        dot={false}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
+              <WeightChart data={weightChart} />
             </div>
-
-            {/* Workout frequency */}
             <div className="col-span-12 md:col-span-4">
-              <ChartCard title="Frequência de treinos" periodLabel="Últimas 4 semanas">
-                <div className="h-40">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={workoutFreq ?? []}
-                      margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis
-                        dataKey="label_index"
-                        tick={{ fontSize: 10 }}
-                        tickFormatter={(v: number) => `Sem ${v}`}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 10 }}
-                        domain={[0, 5]}
-                        ticks={[0, 1, 2, 3, 4, 5]}
-                        allowDecimals={false}
-                      />
-                      <Tooltip content={<FrequencyTooltip />} />
-                      <Bar
-                        dataKey="workouts"
-                        fill="#3b82f6"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={40}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
+              <FrequencyChart data={workoutFrequency} />
             </div>
-
-            {/* Monthly performance */}
             <div className="col-span-12 md:col-span-4">
-              <ChartCard title="Desempenho mensal" periodLabel="Últimos 3 meses">
-                <div className="h-40">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart
-                      data={monthlyPerf ?? []}
-                      margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                      <XAxis
-                        dataKey="month"
-                        tick={{ fontSize: 10 }}
-                        tickFormatter={formatMonthLabel}
-                      />
-                      <YAxis yAxisId="left" tick={{ fontSize: 10 }} allowDecimals={false} />
-                      <YAxis
-                        yAxisId="right"
-                        orientation="right"
-                        tick={{ fontSize: 10 }}
-                        tickFormatter={(v: number) => `${formatNumber(v, 0)}`}
-                      />
-                      <Tooltip content={<PerformanceTooltip />} />
-                      <Legend
-                        wrapperStyle={{ fontSize: '10px' }}
-                        formatter={(value: string) =>
-                          value === 'workouts' ? 'Treinos realizados' : 'Volume total (kg)'
-                        }
-                      />
-                      <Bar
-                        yAxisId="left"
-                        dataKey="workouts"
-                        fill="#3b82f6"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={40}
-                      />
-                      <Line
-                        yAxisId="right"
-                        type="monotone"
-                        dataKey="volume_kg"
-                        stroke="#10b981"
-                        strokeWidth={2}
-                        dot={{ r: 4, fill: '#10b981' }}
-                      />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
+              <PerformanceChart data={monthlyPerformance} />
             </div>
           </div>
 
-          {/* ── Histórico + Resumo ──────────────────────────────────────── */}
           <div className="grid grid-cols-12 gap-4">
-            {/* Histórico de avaliações */}
             <div className="col-span-12 lg:col-span-8">
               <Card className="overflow-hidden p-0">
                 <div className="border-b border-border px-6 py-4">
@@ -451,65 +292,8 @@ export function EvolutionPage() {
                 </div>
               </Card>
             </div>
-
-            {/* Resumo do período */}
             <div className="col-span-12 lg:col-span-4">
-              <Card className="flex flex-col gap-5">
-                <h3 className="text-sm font-semibold text-text-strong">Resumo do período</h3>
-                <HighlightItem
-                  icon={Scale}
-                  title="Variação de peso"
-                  description="Comparado ao início do período"
-                  value={
-                    changes?.weight_kg != null
-                      ? formatSigned(changes.weight_kg.absolute, 1, 'kg')
-                      : '—'
-                  }
-                />
-                <HighlightItem
-                  icon={Ruler}
-                  title="Redução cintura"
-                  description="Medida da cintura"
-                  value={
-                    changes?.waist_cm != null
-                      ? formatSigned(changes.waist_cm.absolute, 1, 'cm')
-                      : '—'
-                  }
-                />
-                <HighlightItem
-                  icon={Dumbbell}
-                  title="Ganho braço"
-                  description="Circunferência do braço"
-                  value={
-                    changes?.arm_cm != null
-                      ? formatSigned(changes.arm_cm.absolute, 1, 'cm')
-                      : '—'
-                  }
-                />
-                <HighlightItem
-                  icon={Activity}
-                  title="Frequência média"
-                  description="Treinos por semana"
-                  value={
-                    overview != null
-                      ? `${formatNumber(overview.average_weekly_workouts, 1)}x/sem`
-                      : '—'
-                  }
-                />
-                <HighlightItem
-                  icon={overview?.performance_change_percent != null &&
-                    overview.performance_change_percent >= 0
-                    ? TrendingUp
-                    : TrendingDown}
-                  title="Evolução desempenho"
-                  description="Volume de treino vs. início"
-                  value={
-                    overview?.performance_change_percent != null
-                      ? formatSigned(overview.performance_change_percent, 1, '%')
-                      : '—'
-                  }
-                />
-              </Card>
+              <PeriodSummary overview={overview} />
             </div>
           </div>
         </>

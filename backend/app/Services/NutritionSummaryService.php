@@ -49,6 +49,13 @@ class NutritionSummaryService
         ];
     }
 
+    /**
+     * Percentual consumido em relação à meta.
+     *
+     * @param int $consumed
+     * @param int $goal
+     * @return int
+     */
     private function goalPercent(int $consumed, int $goal): int
     {
         return $goal > 0 ? (int) round($consumed / $goal * 100) : 0;

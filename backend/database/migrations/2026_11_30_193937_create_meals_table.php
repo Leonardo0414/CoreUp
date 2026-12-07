@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela meals.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('meals', function (Blueprint $table) {
@@ -31,6 +36,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE meals ADD CONSTRAINT meals_macros_check CHECK (protein_g BETWEEN 0 AND 1000 AND carbs_g BETWEEN 0 AND 1000 AND fat_g BETWEEN 0 AND 1000)');
     }
 
+    /**
+     * Remove a tabela meals.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('meals');

@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela workout_sessions.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('workout_sessions', function (Blueprint $table) {
@@ -28,6 +33,11 @@ return new class extends Migration
         DB::statement("CREATE UNIQUE INDEX workout_sessions_user_id_in_progress_unique ON workout_sessions (user_id) WHERE status = 'in_progress'");
     }
 
+    /**
+     * Remove a tabela workout_sessions.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('workout_sessions');

@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Enums\Gender;
+use App\Models\Exercise;
 use App\Models\WorkoutExercise;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -12,7 +13,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class ExerciseDetailResource extends JsonResource
 {
-    public function __construct($resource, private ?WorkoutExercise $prescription = null)
+    /**
+     * Cria o resource com a prescrição opcional do treino de origem.
+     */
+    public function __construct(Exercise $resource, private readonly ?WorkoutExercise $prescription = null)
     {
         parent::__construct($resource);
     }

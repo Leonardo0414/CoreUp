@@ -12,6 +12,13 @@ use Illuminate\Auth\Access\Response;
  */
 class WorkoutSessionPolicy
 {
+    /**
+     * Permite alterar só sessão em andamento; finalizada ou cancelada → 409.
+     *
+     * @param User $user
+     * @param WorkoutSession $session
+     * @return Response
+     */
     public function update(User $user, WorkoutSession $session): Response
     {
         return match ($session->status) {

@@ -9,6 +9,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class MuscleGroupController extends Controller
 {
+    /**
+     * Lista os grupos musculares (GET /muscle-groups).
+     *
+     * @return AnonymousResourceCollection
+     */
     public function index(): AnonymousResourceCollection
     {
         return MuscleGroupResource::collection(MuscleGroup::query()->orderBy('name')->get());

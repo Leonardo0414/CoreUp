@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela body_measurements.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('body_measurements', function (Blueprint $table) {
@@ -28,6 +33,11 @@ return new class extends Migration
         DB::statement('ALTER TABLE body_measurements ADD CONSTRAINT body_measurements_thigh_cm_check CHECK (thigh_cm BETWEEN 25 AND 100)');
     }
 
+    /**
+     * Remove a tabela body_measurements.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('body_measurements');

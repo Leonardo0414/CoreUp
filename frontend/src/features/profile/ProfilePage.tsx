@@ -11,83 +11,22 @@ import {
   X,
 } from 'lucide-react'
 import { useState } from 'react'
-import { Avatar } from '../../components/ui/Avatar'
-import { Badge } from '../../components/ui/Badge'
-import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
-import { FormField } from '../../components/ui/FormField'
-import { Input } from '../../components/ui/Input'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
-import { cn } from '../../lib/cn'
-import { formatDateLong } from '../../lib/format'
-import { getValidationErrors } from '../../lib/api'
-import type { Gender, Goal, GoalType, Profile } from '../../types/api'
-import { useAddMeasurement, useGoals, useProfile } from './api'
+import { ComingSoonCard } from './components/ComingSoonCard'
+import { MainGoalsCard } from './components/MainGoalsCard'
+import { MeasureModal } from './components/MeasureModal'
+import { MeasurementsCard } from './components/MeasurementsCard'
+import { MyDataCard } from './components/MyDataCard'
+import { ObjectivesCard } from './components/ObjectivesCard'
+import { ProfileHeroCard } from './components/ProfileHeroCard'
+import { useProfileData } from './hooks/useProfileData'
+import { COMING_SOON_TABS, TAB_ITEMS, type TabValue } from './labels'
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function translateGender(gender: Gender): string {
-  const map: Record<Gender, string> = {
-    female: 'Feminino',
-    male: 'Masculino',
-    not_informed: 'Não informado',
-  }
-  return map[gender]
-}
-
-function goalTypeLabel(type: GoalType): string {
-  const map: Record<GoalType, string> = {
-    gain_muscle: 'Ganhar músculo',
-    lose_weight: 'Perder peso',
-    lose_fat: 'Perder gordura',
-    improve_conditioning: 'Melhorar condicionamento',
-    maintain_health: 'Manter saúde',
-    custom: 'Meta personalizada',
-  }
-  return map[type]
-}
-
-// ── BmiScale ──────────────────────────────────────────────────────────────────
-
-type BmiScaleProps = { bmi: number; category: string | null }
-
-function BmiScale({ bmi, category }: BmiScaleProps) {
-  const bmiPercent = Math.min(100, Math.max(0, ((bmi - 15) / 20) * 100))
-
-  const categoryLabel: Record<string, string> = {
-    underweight: 'Abaixo do peso',
-    normal: 'Peso normal',
-    overweight: 'Sobrepeso',
-    obese: 'Obesidade',
-  }
-
+function StatusMessage({ children }: { children: string }) {
   return (
-    <div className="mt-4">
-      <div className="relative h-4 overflow-hidden rounded-full">
-        <div className="flex h-full w-full">
-          <div className="h-full bg-blue-200" style={{ width: '17.5%' }} />
-          <div className="h-full bg-green-400" style={{ width: '32%' }} />
-          <div className="h-full bg-yellow-400" style={{ width: '25%' }} />
-          <div className="h-full bg-red-400" style={{ width: '25.5%' }} />
-        </div>
-        <div
-          className="absolute top-0 h-full w-1 -translate-x-1/2 rounded bg-text-strong shadow"
-          style={{ left: `${bmiPercent}%` }}
-        />
-      </div>
-      <div className="mt-1 flex justify-between text-caption text-text-muted">
-        <span>Abaixo do peso</span>
-        <span>Normal</span>
-        <span>Sobrepeso</span>
-        <span>Obesidade</span>
-      </div>
-      {category && (
-        <p className="mt-2 text-sm font-medium text-text-strong">
-          Classificação atual:{' '}
-          <span className="text-primary-600">{categoryLabel[category] ?? category}</span>
-        </p>
-      )}
+    <div className="flex flex-1 items-center justify-center py-20">
+      <span className="text-sm text-text-muted">{children}</span>
     </div>
   )
 }
@@ -539,28 +478,16 @@ export function ProfilePage() {
   const [activeTab, setActiveTab] = useState<TabValue>('meus-dados')
   const [measureModalOpen, setMeasureModalOpen] = useState(false)
 
-  if (loadingProfile || loadingGoals) {
-    return (
-      <div className="flex flex-1 items-center justify-center py-20">
-        <span className="text-sm text-text-muted">Carregando perfil…</span>
-      </div>
-    )
-  }
+  if (isLoading) return <StatusMessage>Carregando perfil…</StatusMessage>
+  if (!profile) return <StatusMessage>Não foi possível carregar o perfil.</StatusMessage>
 
-  if (!profile) {
-    return (
-      <div className="flex flex-1 items-center justify-center py-20">
-        <span className="text-sm text-text-muted">Não foi possível carregar o perfil.</span>
-      </div>
-    )
-  }
+  const comingSoonLabel = COMING_SOON_TABS.includes(activeTab)
+    ? TAB_ITEMS.find((tab) => tab.value === activeTab)?.label
+    : undefined
 
   return (
-    <div className={cn('flex flex-col gap-6')}>
-      <PageHeader
-        title="Perfil"
-        subtitle="Gerencie seus dados pessoais, metas e preferências."
-      />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Perfil" subtitle="Gerencie seus dados pessoais, metas e preferências." />
 
       <ProfileHeroCard
           profile={profile}
@@ -574,29 +501,24 @@ export function ProfilePage() {
           />
         )}
 
-      <SegmentedTabs
-        items={TAB_ITEMS}
-        value={activeTab}
-        onChange={setActiveTab}
-        label="Seções do perfil"
-      >
+      <SegmentedTabs items={TAB_ITEMS} value={activeTab} onChange={setActiveTab} label="Seções do perfil">
         {activeTab === 'meus-dados' && (
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <MeusDadosTab profile={profile} />
+            <MyDataCard profile={profile} />
             <div className="flex flex-col gap-6">
-              <MetasCard goals={goals} />
-              <MedidasCard profile={profile} onOpenModal={() => setMeasureModalOpen(true)} />
+              <MainGoalsCard goals={goals} />
+              <MeasurementsCard profile={profile} onOpenModal={() => setMeasureModalOpen(true)} />
             </div>
           </div>
         )}
 
         {activeTab === 'objetivos' && (
           <div className="mt-6">
-            <ObjetivosTab goals={goals} />
+            <ObjectivesCard goals={goals} />
           </div>
         )}
 
-        {activeTab === 'plano-atual' && (
+        {comingSoonLabel && (
           <div className="mt-6">
             <EmBreve label="Plano atual" />
           </div>
@@ -621,9 +543,7 @@ export function ProfilePage() {
         )}
       </SegmentedTabs>
 
-      {measureModalOpen && (
-        <MeasureModal onClose={() => setMeasureModalOpen(false)} />
-      )}
+      {measureModalOpen && <MeasureModal onClose={() => setMeasureModalOpen(false)} />}
     </div>
   )
 }

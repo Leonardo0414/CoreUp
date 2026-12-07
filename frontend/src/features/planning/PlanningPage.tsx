@@ -2,76 +2,15 @@ import { GoalsEditor } from '../goals/GoalsEditor'
 import { RoutineEditor } from './RoutineEditor'
 import { PlanningForm } from './PlanningForm'
 import { useState } from 'react'
-import {
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Dumbbell,
-  Heart,
-  Utensils,
-  Coffee,
-  Plus,
-} from 'lucide-react'
+import { CalendarDays, Plus } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Card } from '../../components/ui/Card'
-import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { SegmentedTabs, type SegmentedTabItem } from '../../components/ui/SegmentedTabs'
-import { ProgressRing } from '../../components/ui/ProgressRing'
-import { formatDuration } from '../../lib/format'
-import type { ActivityType, PlannedActivity, UpcomingActivity } from '../../types/api'
-import { usePlannedActivities, useUpcomingActivities, useWeekSummary } from './api'
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function toIso(date: Date): string {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-function getMonday(date: Date): Date {
-  const d = new Date(date)
-  const day = d.getDay()
-  const diff = (day === 0 ? -6 : 1 - day)
-  d.setDate(d.getDate() + diff)
-  d.setHours(0, 0, 0, 0)
-  return d
-}
-
-function getCalendarDays(year: number, month: number): Date[] {
-  const first = new Date(year, month, 1)
-  const last = new Date(year, month + 1, 0)
-  const startOffset = (first.getDay() + 6) % 7
-  const endOffset = (7 - ((last.getDay() + 1) % 7)) % 7
-  const days: Date[] = []
-  for (let i = startOffset; i > 0; i--) days.push(new Date(year, month, 1 - i))
-  for (let d = 1; d <= last.getDate(); d++) days.push(new Date(year, month, d))
-  for (let i = 1; i <= endOffset; i++) days.push(new Date(year, month + 1, i))
-  return days
-}
-
-function formatMonthTitle(date: Date): string {
-  const text = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(date)
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
-function formatWeekRange(weekStart: Date): string {
-  const weekEnd = new Date(weekStart)
-  weekEnd.setDate(weekEnd.getDate() + 6)
-  const startDay = weekStart.getDate()
-  const endDay = weekEnd.getDate()
-  const month = new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(weekEnd).replace('.', '')
-  return `${startDay} – ${endDay} de ${month}`
-}
-
-function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-}
+import { CalendarCard } from './CalendarCard'
+import { UpcomingActivitiesCard } from './UpcomingActivitiesCard'
+import { WeekSummaryCard } from './WeekSummaryCard'
+import { useCalendarMonth, usePlanningData, useToday } from './usePlanning'
 
 type TabValue = 'calendar' | 'routine' | 'goals'
 
@@ -241,123 +180,13 @@ function CalendarCard({ currentMonth, onPrev, onNext, activityMap, today, onEdit
   )
 }
 
-// ── UpcomingItem ──────────────────────────────────────────────────────────────
-
-const activityIcons: Record<ActivityType, typeof Dumbbell> = {
-  workout: Dumbbell,
-  cardio: Heart,
-  diet: Utensils,
-  rest: Coffee,
-}
-
-const activityIconBg: Record<ActivityType, string> = {
-  workout: 'bg-blue-100 text-blue-600',
-  cardio: 'bg-orange-100 text-orange-600',
-  diet: 'bg-green-100 text-green-600',
-  rest: 'bg-gray-100 text-gray-500',
-}
-
-function upcomingTitle(act: UpcomingActivity): string {
-  if (act.type === 'workout' && act.workout) return `Treino ${act.workout.letter}`
-  if (act.type === 'cardio') return 'Cardio'
-  if (act.type === 'diet') return 'Dieta'
-  return 'Descanso'
-}
-
-function upcomingWhen(act: UpcomingActivity): string {
-  if (act.days_from_today === 0) return 'Hoje'
-  if (act.days_from_today === 1) return 'Amanhã'
-  const date = new Date(act.date + 'T00:00:00')
-  const wd = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date)
-  return wd.charAt(0).toUpperCase() + wd.slice(1)
-}
-
-function upcomingDateLabel(act: UpcomingActivity): string {
-  const [year, month, day] = act.date.split('-').map(Number)
-  const date = new Date(year, month - 1, day)
-  return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short' })
-    .format(date)
-    .replace('.', '')
-}
-
-type UpcomingItemProps = { activity: UpcomingActivity }
-
-function UpcomingItem({ activity }: UpcomingItemProps) {
-  const Icon = activityIcons[activity.type]
-  const iconClass = activityIconBg[activity.type]
-  const badgeVariant =
-    activity.days_from_today === 0
-      ? 'primary'
-      : activity.days_from_today === 1
-      ? 'warning'
-      : 'neutral'
-
-  const badgeText =
-    activity.days_from_today === 0
-      ? 'Hoje'
-      : activity.days_from_today === 1
-      ? 'Amanhã'
-      : `Em ${activity.days_from_today} dias`
-
-  return (
-    <div className="flex items-center gap-3">
-      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${iconClass}`}>
-        <Icon size={18} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-text-strong">{upcomingTitle(activity)}</p>
-        <p className="text-xs text-text-muted">
-          {upcomingWhen(activity)} • {upcomingDateLabel(activity)}
-          {activity.duration_minutes ? ` • ${formatDuration(activity.duration_minutes)}` : ''}
-        </p>
-      </div>
-      <Badge variant={badgeVariant}>{badgeText}</Badge>
-    </div>
-  )
-}
-
-// ── Main Page ─────────────────────────────────────────────────────────────────
-
 export function PlanningPage() {
   const [planningOpen, setPlanningOpen] = useState(false)
   const [editingActivity, setEditingActivity] = useState<PlannedActivity | null>(null)
   const [activeTab, setActiveTab] = useState<TabValue>('calendar')
-  const [currentMonth, setCurrentMonth] = useState(() => {
-    const d = new Date()
-    d.setDate(1)
-    d.setHours(0, 0, 0, 0)
-    return d
-  })
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  // Calendar range
-  const calendarDays = getCalendarDays(currentMonth.getFullYear(), currentMonth.getMonth())
-  const rangeFrom = toIso(calendarDays[0])
-  const rangeTo = toIso(calendarDays[calendarDays.length - 1])
-
-  const { data: plannedActivities = [] } = usePlannedActivities(rangeFrom, rangeTo)
-  const { data: upcomingActivities = [] } = useUpcomingActivities()
-
-  const weekStart = getMonday(today)
-  const weekStartIso = toIso(weekStart)
-  const { data: weekSummary } = useWeekSummary(weekStartIso)
-
-  // Build activity map
-  const activityMap = new Map<string, PlannedActivity[]>()
-  for (const act of plannedActivities) {
-    const list = activityMap.get(act.date) ?? []
-    list.push(act)
-    activityMap.set(act.date, list)
-  }
-
-  function prevMonth() {
-    setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
-  }
-  function nextMonth() {
-    setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
-  }
+  const today = useToday()
+  const { currentMonth, prevMonth, nextMonth } = useCalendarMonth()
+  const { activityMap, upcomingActivities, weekStart, weekSummary } = usePlanningData(currentMonth, today)
 
   return (
     <div className="flex flex-col gap-6">
@@ -367,7 +196,6 @@ export function PlanningPage() {
         subtitle="Organize seus treinos, alimentação e metas. Visualize seu mês e mantenha a consistência."
       />
 
-      {/* Tabs row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
           items={TAB_ITEMS}
@@ -395,7 +223,6 @@ export function PlanningPage() {
       {/* Tab panels */}
       {activeTab === 'calendar' && (
         <div className="grid grid-cols-12 gap-6">
-          {/* Calendar — col-span-8 */}
           <div className="col-span-12 lg:col-span-8">
             <CalendarCard
               currentMonth={currentMonth}
@@ -407,74 +234,9 @@ export function PlanningPage() {
             />
           </div>
 
-          {/* Sidebar — col-span-4 */}
           <div className="col-span-12 flex flex-col gap-6 lg:col-span-4">
-            {/* Próximas atividades */}
-            <Card className="flex flex-col gap-4">
-              <h2 className="text-h3 font-bold text-text-strong">Próximas atividades</h2>
-              {upcomingActivities.length === 0 ? (
-                <p className="text-sm text-text-muted">Nenhuma atividade programada.</p>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  {upcomingActivities.slice(0, 4).map((act) => (
-                    <UpcomingItem key={act.id} activity={act} />
-                  ))}
-                </div>
-              )}
-            </Card>
-
-            {/* Resumo da semana */}
-            <Card className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-h3 font-bold text-text-strong">Resumo da semana</h2>
-                <button
-                  type="button"
-                  className="flex items-center gap-1 text-xs text-text-muted hover:text-text"
-                >
-                  {formatWeekRange(weekStart)}
-                  <ChevronDown size={14} />
-                </button>
-              </div>
-
-              {weekSummary ? (
-                <>
-                  <div className="flex justify-center">
-                    <ProgressRing
-                      value={weekSummary.completed_percent}
-                      display={`${weekSummary.completed_percent}%`}
-                      label="Percentual da semana planejada concluído"
-                      caption="da semana planejada"
-                      size={120}
-                      strokeWidth={14}
-                    />
-                  </div>
-
-                  <ul className="flex flex-col gap-2">
-                    <li className="text-sm text-text">
-                      <span className="font-bold text-text-strong">{weekSummary.workouts.count}</span>{' '}
-                      {weekSummary.workouts.count === 1 ? 'treino' : 'treinos'}
-                      {weekSummary.workouts.letters.length > 0 && (
-                        <> ({weekSummary.workouts.letters.join('/')})</>
-                      )}
-                    </li>
-                    <li className="text-sm text-text">
-                      <span className="font-bold text-text-strong">{weekSummary.cardio_sessions}</span>{' '}
-                      {weekSummary.cardio_sessions === 1 ? 'sessão' : 'sessões'} de cardio
-                    </li>
-                    <li className="text-sm text-text">
-                      <span className="font-bold text-text-strong">{weekSummary.diet_days}</span>{' '}
-                      {weekSummary.diet_days === 1 ? 'dia' : 'dias'} de dieta
-                    </li>
-                    <li className="text-sm text-text">
-                      <span className="font-bold text-text-strong">{weekSummary.rest_days}</span>{' '}
-                      {weekSummary.rest_days === 1 ? 'dia' : 'dia(s)'} de descanso
-                    </li>
-                  </ul>
-                </>
-              ) : (
-                <p className="text-sm text-text-muted">Sem dados para esta semana.</p>
-              )}
-            </Card>
+            <UpcomingActivitiesCard activities={upcomingActivities} />
+            <WeekSummaryCard weekStart={weekStart} summary={weekSummary} />
           </div>
         </div>
       )}

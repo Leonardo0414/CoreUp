@@ -8,11 +8,21 @@ use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (rota pública).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Normaliza o e-mail (trim e minúsculas) antes da validação.
+     *
+     * @return void
+     */
     protected function prepareForValidation(): void
     {
         if (is_string($this->email)) {
@@ -48,6 +58,11 @@ class ResetPasswordRequest extends FormRequest
         ];
     }
 
+    /**
+     * Nomes amigáveis dos campos nas mensagens de erro.
+     *
+     * @return array<string, string>
+     */
     public function attributes(): array
     {
         return [

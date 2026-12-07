@@ -7,6 +7,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class DailySummaryRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;

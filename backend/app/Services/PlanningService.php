@@ -83,6 +83,13 @@ class PlanningService
         ];
     }
 
+    /**
+     * Quantidade de atividades planejadas na semana iniciada em $start.
+     *
+     * @param User $user
+     * @param CarbonImmutable $start
+     * @return int
+     */
     public function countInWeek(User $user, CarbonImmutable $start): int
     {
         return $user->plannedActivities()
@@ -155,6 +162,11 @@ class PlanningService
         });
     }
 
+    /**
+     * Trecho SQL que ordena as atividades por tipo (M29).
+     *
+     * @return string
+     */
     private function typeOrderSql(): string
     {
         $cases = collect(self::TYPE_ORDER)->map(fn ($t, $i) => "when '{$t}' then {$i}")->implode(' ');

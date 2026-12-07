@@ -19,8 +19,19 @@ use Illuminate\Support\Facades\Gate;
  */
 class WorkoutSessionController extends Controller
 {
-    public function __construct(private WorkoutSessionService $sessions) {}
+    /**
+     * Injeta o serviço de sessões de treino.
+     *
+     * @param  WorkoutSessionService  $sessions
+     */
+    public function __construct(private readonly WorkoutSessionService $sessions) {}
 
+    /**
+     * Lista as sessões de treino (GET /workout-sessions).
+     *
+     * @param  ListWorkoutSessionsRequest  $request
+     * @return AnonymousResourceCollection
+     */
     public function index(ListWorkoutSessionsRequest $request): AnonymousResourceCollection
     {
         $this->sessions->expireAbandoned($request->user());
@@ -36,6 +47,12 @@ class WorkoutSessionController extends Controller
         return WorkoutSessionResource::collection($sessions);
     }
 
+    /**
+     * Retorna a sessão em andamento (GET /workout-sessions/active).
+     *
+     * @param  Request  $request
+     * @return JsonResponse
+     */
     public function active(Request $request): JsonResponse
     {
         $session = $this->sessions->active($request->user());
@@ -45,6 +62,12 @@ class WorkoutSessionController extends Controller
         ]);
     }
 
+    /**
+     * Inicia uma sessão de treino (POST /workout-sessions).
+     *
+     * @param  StartWorkoutSessionRequest  $request
+     * @return JsonResponse
+     */
     public function store(StartWorkoutSessionRequest $request): JsonResponse
     {
         // Treino de outro usuário (ou inexistente) → 404 (RN-57).
@@ -57,6 +80,12 @@ class WorkoutSessionController extends Controller
             ->setStatusCode($created ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
+    /**
+     * Detalha uma sessão de treino (GET /workout-sessions/{session}).
+     *
+     * @param  WorkoutSession  $session
+     * @return WorkoutSessionResource
+     */
     public function show(WorkoutSession $session): WorkoutSessionResource
     {
         $this->sessions->expireIfAbandoned($session);
@@ -64,6 +93,12 @@ class WorkoutSessionController extends Controller
         return WorkoutSessionResource::make($this->withExercises($session));
     }
 
+    /**
+     * Finaliza a sessão de treino (POST /workout-sessions/{session}/finish).
+     *
+     * @param  WorkoutSession  $session
+     * @return WorkoutSessionResource
+     */
     public function finish(WorkoutSession $session): WorkoutSessionResource
     {
         $this->sessions->expireIfAbandoned($session);
@@ -72,6 +107,12 @@ class WorkoutSessionController extends Controller
         return WorkoutSessionResource::make($this->withExercises($this->sessions->finish($session)));
     }
 
+    /**
+     * Cancela a sessão de treino (POST /workout-sessions/{session}/cancel).
+     *
+     * @param  WorkoutSession  $session
+     * @return WorkoutSessionResource
+     */
     public function cancel(WorkoutSession $session): WorkoutSessionResource
     {
         $this->sessions->expireIfAbandoned($session);
@@ -80,6 +121,12 @@ class WorkoutSessionController extends Controller
         return WorkoutSessionResource::make($this->withExercises($this->sessions->cancel($session)));
     }
 
+    /**
+     * Carrega os exercícios da sessão.
+     *
+     * @param  WorkoutSession  $session
+     * @return WorkoutSession
+     */
     private function withExercises(WorkoutSession $session): WorkoutSession
     {
         return $session->load('workoutSessionExercises.exercise');

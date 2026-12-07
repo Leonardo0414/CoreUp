@@ -1,10 +1,5 @@
-import { Apple, Flame, Plus, Target, TrendingUp, X } from 'lucide-react'
-import { useState } from 'react'
-import { Badge } from '../../components/ui/Badge'
+import { Apple, Plus } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
-import { FormField } from '../../components/ui/FormField'
-import { Input } from '../../components/ui/Input'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { ProgressRing } from '../../components/ui/ProgressRing'
 import { Select } from '../../components/ui/Select'
@@ -52,10 +47,6 @@ const initialForm: FormState = {
 }
 
 export function NutritionPage() {
-  const [modalOpen, setModalOpen] = useState(false)
-  const [form, setForm] = useState<FormState>(initialForm)
-  const [formError, setFormError] = useState<string | null>(null)
-
   const { data: summary } = useNutritionSummary()
   const { data: mealsData } = useMeals(TODAY)
   const createMeal = useCreateMeal()
@@ -159,52 +150,14 @@ export function NutritionPage() {
         icon={Apple}
         subtitle="Acompanhe suas calorias, macronutrientes e refeições do dia."
         action={
-          <Button icon={Plus} onClick={handleOpen}>
+          <Button icon={Plus} onClick={mealForm.open}>
             Registrar refeição
           </Button>
         }
       />
 
-      {/* StatCards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          icon={Flame}
-          tone="primary"
-          label="Consumidas hoje"
-          value={formatKcal(summary?.calories_consumed ?? 0)}
-          progress={
-            summary
-              ? {
-                  value: summary.goal_percent,
-                  caption: `${formatPercent(summary.goal_percent)} da meta`,
-                }
-              : undefined
-          }
-        />
-        <StatCard
-          icon={Target}
-          tone="primary"
-          label="Meta diária"
-          value={formatKcal(summary?.calorie_goal ?? 0)}
-        />
-        <StatCard
-          icon={TrendingUp}
-          tone="primary"
-          label="% da meta"
-          value={formatPercent(summary?.goal_percent ?? 0)}
-          trend={
-            summary
-              ? {
-                  direction: trendDirection,
-                  value: `${formatSigned(summary.goal_percent_change_pp, 1)} pp`,
-                  label: 'vs. ontem',
-                }
-              : undefined
-          }
-        />
-      </div>
+      <NutritionStats summary={summary} />
 
-      {/* Main grid */}
       <div className="grid grid-cols-12 gap-6">
         {/* Resumo — col-span-7 */}
         <Card className="col-span-12 flex flex-col gap-6 lg:col-span-7">
@@ -448,41 +401,6 @@ export function NutritionPage() {
           </Card>
         </div>
       )}
-    </div>
-  )
-}
-
-type MacroRowProps = {
-  name: string
-  grams: number
-  percent: number
-  color: string
-}
-
-function MacroRow({ name, grams, percent, color }: MacroRowProps) {
-  const clamped = Math.min(100, Math.max(0, percent))
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-item font-medium text-text-strong">{name}</span>
-        <span className="text-caption text-text-muted">
-          {formatNumber(grams)} g ({formatPercent(percent)})
-        </span>
-      </div>
-      <div
-        role="progressbar"
-        aria-label={name}
-        aria-valuenow={Math.round(clamped)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="h-2.5 overflow-hidden rounded-full bg-track"
-      >
-        <div
-          className="h-full rounded-full transition-all"
-          style={{ width: `${clamped}%`, backgroundColor: color }}
-        />
-      </div>
     </div>
   )
 }

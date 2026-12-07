@@ -19,6 +19,11 @@ class Workout extends Model
         'image_url',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -27,16 +32,31 @@ class Workout extends Model
         ];
     }
 
+    /**
+     * User ao qual o registro pertence.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * Registros de WorkoutExercise relacionados.
+     *
+     * @return HasMany<WorkoutExercise, $this>
+     */
     public function workoutExercises(): HasMany
     {
         return $this->hasMany(WorkoutExercise::class)->orderBy('position');
     }
 
+    /**
+     * Registros de Exercise relacionados.
+     *
+     * @return BelongsToMany<Exercise, $this>
+     */
     public function exercises(): BelongsToMany
     {
         return $this->belongsToMany(Exercise::class, 'workout_exercises')

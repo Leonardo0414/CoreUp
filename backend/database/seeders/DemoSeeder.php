@@ -99,6 +99,11 @@ class DemoSeeder extends Seeder
      */
     private array $workouts = [];
 
+    /**
+     * Popula o banco com os dados do seeder.
+     *
+     * @return void
+     */
     public function run(): void
     {
         $this->offsetDays = (int) CarbonImmutable::parse(self::REFERENCE_DATE)->diffInDays(CarbonImmutable::today());
@@ -129,16 +134,37 @@ class DemoSeeder extends Seeder
         $this->seedMeals($user);
     }
 
+    /**
+     * Desloca a data de referência pelo deslocamento de dias da demo.
+     *
+     * @param  string  $date
+     *
+     * @return CarbonImmutable
+     */
     private function shift(string $date): CarbonImmutable
     {
         return CarbonImmutable::parse($date)->addDays($this->offsetDays);
     }
 
+    /**
+     * Indica se a data deslocada está no futuro.
+     *
+     * @param  string  $date
+     *
+     * @return bool
+     */
     private function isFuture(string $date): bool
     {
         return $this->shift($date)->isAfter(CarbonImmutable::today());
     }
 
+    /**
+     * Cria as metas do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedGoals(User $user): void
     {
         $user->goals()->createMany([
@@ -148,6 +174,13 @@ class DemoSeeder extends Seeder
         ]);
     }
 
+    /**
+     * Cria as medidas corporais do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedMeasurements(User $user): void
     {
         foreach (self::MEASUREMENTS as [$date, $weight, $waist, $arm, $thigh]) {
@@ -165,6 +198,13 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Cria os treinos do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedWorkouts(User $user): void
     {
         $exerciseIds = Exercise::pluck('id', 'slug');
@@ -193,6 +233,13 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Cria as atividades planejadas do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedPlanning(User $user): void
     {
         $reference = CarbonImmutable::parse(self::REFERENCE_DATE);
@@ -212,6 +259,13 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Cria a rotina semanal do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedRoutine(User $user): void
     {
         foreach (self::ROUTINE as $weekday => $activity) {
@@ -232,6 +286,13 @@ class DemoSeeder extends Seeder
         };
     }
 
+    /**
+     * Cria as sessões de treino do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedSessions(User $user): void
     {
         $sessions = [];
@@ -261,6 +322,15 @@ class DemoSeeder extends Seeder
         }
     }
 
+    /**
+     * Cria uma sessão de treino concluída com seus exercícios.
+     *
+     * @param  User  $user
+     * @param  string  $date
+     * @param  Workout  $workout
+     *
+     * @return void
+     */
     private function createSession(User $user, string $date, Workout $workout): void
     {
         $startedAt = $this->shift($date)->setTime(18, 0);
@@ -295,6 +365,13 @@ class DemoSeeder extends Seeder
         $session->update(['total_volume_kg' => $volume]);
     }
 
+    /**
+     * Cria as refeições do usuário de demonstração.
+     *
+     * @param  User  $user
+     *
+     * @return void
+     */
     private function seedMeals(User $user): void
     {
         $dailyTotals = [];

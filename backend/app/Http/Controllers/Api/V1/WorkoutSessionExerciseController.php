@@ -12,7 +12,12 @@ use Illuminate\Support\Facades\Gate;
 
 class WorkoutSessionExerciseController extends Controller
 {
-    public function __construct(private WorkoutSessionService $sessions) {}
+    /**
+     * Injeta o serviço de sessões de treino.
+     *
+     * @param  WorkoutSessionService  $sessions
+     */
+    public function __construct(private readonly WorkoutSessionService $sessions) {}
 
     /**
      * {sessionExercise} é resolvido dentro da sessão (que é do usuário logado).

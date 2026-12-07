@@ -7,6 +7,13 @@ namespace App\Services;
  */
 final class BmiCalculator
 {
+    /**
+     * Calcula o IMC a partir do peso e da altura.
+     *
+     * @param float|string|null $weightKg
+     * @param float|string|null $heightM
+     * @return float|null
+     */
     public static function calculate(float|string|null $weightKg, float|string|null $heightM): ?float
     {
         if ($weightKg === null || $heightM === null || (float) $heightM <= 0) {

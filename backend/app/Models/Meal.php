@@ -20,6 +20,11 @@ class Meal extends Model
         'image_url',
     ];
 
+    /**
+     * Conversões de tipo dos atributos.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -32,6 +37,11 @@ class Meal extends Model
         ];
     }
 
+    /**
+     * User ao qual o registro pertence.
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

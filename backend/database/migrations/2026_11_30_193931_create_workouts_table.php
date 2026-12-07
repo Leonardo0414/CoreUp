@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela workouts.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('workouts', function (Blueprint $table) {
@@ -27,6 +32,11 @@ return new class extends Migration
         DB::statement("ALTER TABLE workouts ADD CONSTRAINT workouts_level_check CHECK (level IN ('beginner', 'intermediate', 'advanced'))");
     }
 
+    /**
+     * Remove a tabela workouts.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('workouts');

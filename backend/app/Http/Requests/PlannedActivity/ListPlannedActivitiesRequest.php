@@ -9,6 +9,11 @@ use Illuminate\Validation\Validator;
 
 class ListPlannedActivitiesRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (usuário já autenticado pela rota).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;

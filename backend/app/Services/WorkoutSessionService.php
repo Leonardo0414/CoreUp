@@ -32,6 +32,12 @@ class WorkoutSessionService
             ->update(['status' => SessionStatus::Canceled, 'updated_at' => now()]);
     }
 
+    /**
+     * Expira a sessão se estiver abandonada.
+     *
+     * @param WorkoutSession $session
+     * @return void
+     */
     public function expireIfAbandoned(WorkoutSession $session): void
     {
         if ($session->status === SessionStatus::InProgress
@@ -40,6 +46,12 @@ class WorkoutSessionService
         }
     }
 
+    /**
+     * Sessão em andamento do usuário, se houver.
+     *
+     * @param User $user
+     * @return WorkoutSession|null
+     */
     public function active(User $user): ?WorkoutSession
     {
         $this->expireAbandoned($user);
@@ -71,6 +83,13 @@ class WorkoutSessionService
         }
     }
 
+    /**
+     * Cria uma nova sessão para o treino.
+     *
+     * @param User $user
+     * @param Workout $workout
+     * @return WorkoutSession
+     */
     private function create(User $user, Workout $workout): WorkoutSession
     {
         $session = $user->workoutSessions()->create([
@@ -107,6 +126,12 @@ class WorkoutSessionService
         });
     }
 
+    /**
+     * Conclui a sessão.
+     *
+     * @param WorkoutSession $session
+     * @return WorkoutSession
+     */
     private function complete(WorkoutSession $session): WorkoutSession
     {
         $completed = $session->workoutSessionExercises()->with('exercise')->where('completed', true)->get();
@@ -129,6 +154,12 @@ class WorkoutSessionService
         return $session;
     }
 
+    /**
+     * Cancela a sessão.
+     *
+     * @param WorkoutSession $session
+     * @return WorkoutSession
+     */
     public function cancel(WorkoutSession $session): WorkoutSession
     {
         $session->update(['status' => SessionStatus::Canceled]);

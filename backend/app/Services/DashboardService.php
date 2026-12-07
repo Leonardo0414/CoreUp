@@ -16,6 +16,13 @@ use Illuminate\Support\Collection;
  */
 class DashboardService
 {
+    /**
+     * Injeta os serviços usados no dashboard.
+     *
+     * @param PlanningService $planning
+     * @param EvolutionService $evolution
+     * @param WorkoutSessionService $sessions
+     */
     public function __construct(
         private PlanningService $planning,
         private EvolutionService $evolution,
@@ -81,6 +88,13 @@ class DashboardService
         ];
     }
 
+    /**
+     * Percentual concluído, limitado a 0–100.
+     *
+     * @param int $done
+     * @param int $total
+     * @return int
+     */
     private function percent(int $done, int $total): int
     {
         return $total > 0 ? (int) round($done / $total * 100) : 0;

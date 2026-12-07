@@ -190,6 +190,12 @@ class EvolutionService
         return $complete->count() >= 2 ? $complete : $withVolume;
     }
 
+    /**
+     * Data inicial do período informado (null = todo o histórico).
+     *
+     * @param string $period
+     * @return CarbonImmutable|null
+     */
     private function periodStart(string $period): ?CarbonImmutable
     {
         return $period === 'all' ? null : CarbonImmutable::today()->subMonthsNoOverflow((int) $period);
@@ -235,6 +241,13 @@ class EvolutionService
         return ['absolute' => round($last - $first, 1), 'percent' => $this->percentChange($first, $last)];
     }
 
+    /**
+     * Variação percentual entre o primeiro e o último valor.
+     *
+     * @param float|int $first
+     * @param float|int $last
+     * @return float|null
+     */
     private function percentChange(float|int $first, float|int $last): ?float
     {
         return $first == 0 ? null : round(($last - $first) / $first * 100, 1);

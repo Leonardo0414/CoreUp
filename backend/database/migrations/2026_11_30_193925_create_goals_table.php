@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Cria a tabela goals.
+     *
+     * @return void
+     */
     public function up(): void
     {
         Schema::create('goals', function (Blueprint $table) {
@@ -27,6 +32,11 @@ return new class extends Migration
         DB::statement('CREATE UNIQUE INDEX goals_user_id_primary_unique ON goals (user_id) WHERE is_primary');
     }
 
+    /**
+     * Remove a tabela goals.
+     *
+     * @return void
+     */
     public function down(): void
     {
         Schema::dropIfExists('goals');

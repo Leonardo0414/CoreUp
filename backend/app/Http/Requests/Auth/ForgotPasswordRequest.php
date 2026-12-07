@@ -7,11 +7,21 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class ForgotPasswordRequest extends FormRequest
 {
+    /**
+     * Autoriza a requisição (rota pública).
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Normaliza o e-mail (trim e minúsculas) antes da validação.
+     *
+     * @return void
+     */
     protected function prepareForValidation(): void
     {
         if (is_string($this->email)) {
