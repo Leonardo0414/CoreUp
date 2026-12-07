@@ -61,3 +61,31 @@ export function useCancelSession() {
     },
   })
 }
+
+export function useUpdateSessionExercise() {
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      sessionId,
+      exerciseId,
+      completed,
+    }: {
+      sessionId: number
+      exerciseId: number
+      completed: boolean
+    }) => {
+      const response = await api.patch(
+        `/workout-sessions/${sessionId}/exercises/${exerciseId}`,
+        { completed }
+      )
+
+      return response.data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({
+        queryKey: ['workout-sessions'],
+      })
+    },
+  })
+}

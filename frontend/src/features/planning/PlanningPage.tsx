@@ -1,3 +1,6 @@
+import { GoalsEditor } from '../goals/GoalsEditor'
+import { RoutineEditor } from './RoutineEditor'
+import { PlanningForm } from './PlanningForm'
 import { useState } from 'react'
 import {
   CalendarDays,
@@ -82,6 +85,7 @@ const TAB_ITEMS: SegmentedTabItem<TabValue>[] = [
 
 type ActivityChipProps = {
   activity: PlannedActivity
+  onEdit: (activity: PlannedActivity) => void
 }
 
 const chipClasses: Record<ActivityType, string> = {
@@ -98,13 +102,13 @@ function chipLabel(activity: PlannedActivity): string {
   return 'Descanso'
 }
 
-function ActivityChip({ activity }: ActivityChipProps) {
+function ActivityChip({ activity, onEdit }: ActivityChipProps) {
   return (
-    <span
-      className={`block truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight ${chipClasses[activity.type]}`}
+    <button type="button" onClick={() => onEdit(activity)}
+      className={`block w-full text-left truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight ${chipClasses[activity.type]}`}
     >
       {chipLabel(activity)}
-    </span>
+    </button>
   )
 }
 
@@ -128,9 +132,10 @@ type CalendarCardProps = {
   onNext: () => void
   activityMap: Map<string, PlannedActivity[]>
   today: Date
+  onEdit: (activity: PlannedActivity) => void
 }
 
-function CalendarCard({ currentMonth, onPrev, onNext, activityMap, today }: CalendarCardProps) {
+function CalendarCard({ currentMonth, onPrev, onNext, activityMap, today, onEdit }: CalendarCardProps) {
   const year = currentMonth.getFullYear()
   const month = currentMonth.getMonth()
   const days = getCalendarDays(year, month)
@@ -223,7 +228,7 @@ function CalendarCard({ currentMonth, onPrev, onNext, activityMap, today }: Cale
                 {day.getDate()}
               </span>
               {activities.slice(0, 3).map((act) => (
-                <ActivityChip key={act.id} activity={act} />
+                <ActivityChip key={act.id} activity={act} onEdit={onEdit} />
               ))}
               {activities.length > 3 && (
                 <span className="text-[10px] text-text-muted">+{activities.length - 3}</span>
@@ -314,6 +319,8 @@ function UpcomingItem({ activity }: UpcomingItemProps) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export function PlanningPage() {
+  const [planningOpen, setPlanningOpen] = useState(false)
+  const [editingActivity, setEditingActivity] = useState<PlannedActivity | null>(null)
   const [activeTab, setActiveTab] = useState<TabValue>('calendar')
   const [currentMonth, setCurrentMonth] = useState(() => {
     const d = new Date()
@@ -369,10 +376,21 @@ export function PlanningPage() {
           label="Seções do planejamento"
           className="flex-1"
         />
-        <Button icon={Plus} variant="primary" size="md">
+        <Button icon={Plus} variant="primary" size="md" onClick={() => setPlanningOpen(true)}>
           Planejar semana
         </Button>
+            {planningOpen && (
+              <PlanningForm onClose={() => setPlanningOpen(false)} />
+            )}
       </div>
+
+      {editingActivity && (
+        <PlanningForm
+          key={editingActivity.id}
+          activity={editingActivity}
+          onClose={() => setEditingActivity(null)}
+        />
+      )}
 
       {/* Tab panels */}
       {activeTab === 'calendar' && (
@@ -384,6 +402,7 @@ export function PlanningPage() {
               onPrev={prevMonth}
               onNext={nextMonth}
               activityMap={activityMap}
+                    onEdit={setEditingActivity}
               today={today}
             />
           </div>
@@ -461,15 +480,11 @@ export function PlanningPage() {
       )}
 
       {activeTab === 'routine' && (
-        <Card>
-          <p className="text-sm text-text-muted">Em breve.</p>
-        </Card>
+        <RoutineEditor />
       )}
 
       {activeTab === 'goals' && (
-        <Card>
-          <p className="text-sm text-text-muted">Em breve.</p>
-        </Card>
+        <GoalsEditor />
       )}
     </div>
   )

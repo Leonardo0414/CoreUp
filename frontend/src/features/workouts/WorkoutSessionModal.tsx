@@ -4,7 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { formatDuration } from '../../lib/format'
 import type { WorkoutSummary } from '../../types/api'
-import { useActiveSession, useCancelSession, useFinishSession, useStartSession } from './sessionApi'
+import { useActiveSession, useCancelSession, useFinishSession, useStartSession, useUpdateSessionExercise } from './sessionApi'
 
 type Props = {
   workout: Pick<WorkoutSummary, 'id' | 'letter' | 'name' | 'estimated_minutes'>
@@ -17,6 +17,7 @@ export function WorkoutSessionModal({ workout, onClose }: Props) {
   const finishSession = useFinishSession()
   const cancelSession = useCancelSession()
   const [error, setError] = useState<string | null>(null)
+  const updateExercise = useUpdateSessionExercise()
 
   const session = activeSession?.workout_id === workout.id ? activeSession : null
 
@@ -79,7 +80,7 @@ export function WorkoutSessionModal({ workout, onClose }: Props) {
               Pronto para começar? Registre sua sessão de treino para acompanhar sua evolução.
             </p>
             {error && <p className="text-caption text-danger-600">{error}</p>}
-            <div className="flex gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Button variant="outline" onClick={onClose} fullWidth>Cancelar</Button>
               <Button icon={Play} onClick={handleStart} loading={startSession.isPending} fullWidth>
                 Iniciar treino
@@ -97,8 +98,42 @@ export function WorkoutSessionModal({ workout, onClose }: Props) {
             <p className="text-body text-text-muted">
               Iniciado em: <strong className="text-text-strong">{new Date(session.started_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</strong>
             </p>
+            {session.exercises.map(item => (
+              <label
+                key={item.id}
+                className="flex items-center gap-3 rounded-lg border p-3"
+              >
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-blue-600"
+                  checked={item.completed}
+                  disabled={updateExercise.isPending}
+                  onChange={async event => {
+                    setError(null)
+                    try {
+                      await updateExercise.mutateAsync({
+                        sessionId: session.id,
+                        exerciseId: item.id,
+                        completed: event.target.checked,
+                      })
+                    } catch {
+                      setError('Erro ao atualizar exercício.')
+                    }
+                  }}
+                />
+                <span className="text-sm font-medium">
+                  {item.exercise.name}
+                </span>
+              </label>
+            ))}
+            <p className="text-xs text-slate-500">
+              {session.exercises.filter(item => item.completed).length}
+              {' de '}
+              {session.exercises.length}
+              {' exercícios concluídos'}
+            </p>
             {error && <p className="text-caption text-danger-600">{error}</p>}
-            <div className="flex gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Button
                 variant="outline"
                 icon={Square}

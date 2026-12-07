@@ -1,3 +1,5 @@
+import { SecurityForm, PreferencesForm } from './ProfileForms'
+import { ProfileEditForm } from './ProfileForms'
 import {
   ChevronDown,
   Crown,
@@ -349,7 +351,13 @@ function MeasureTile({ label, value }: { label: string; value: string }) {
 
 // ── ProfileHeroCard ───────────────────────────────────────────────────────────
 
-function ProfileHeroCard({ profile }: { profile: Profile }) {
+function ProfileHeroCard({
+  profile,
+  onEdit,
+}: {
+  profile: Profile
+  onEdit: () => void
+}) {
   return (
     <div className="relative overflow-hidden rounded-xl border border-border bg-gradient-to-r from-primary-50 to-white p-6 shadow-card">
       <div className="flex items-center gap-5">
@@ -378,7 +386,7 @@ function ProfileHeroCard({ profile }: { profile: Profile }) {
       </div>
 
       <div className="mt-5">
-        <Button variant="outline" size="sm" disabled>
+        <Button variant="outline" size="sm" onClick={onEdit}>
           Editar perfil
         </Button>
       </div>
@@ -525,6 +533,7 @@ const TAB_ITEMS: Array<{ value: TabValue; label: string }> = [
 // ── ProfilePage ───────────────────────────────────────────────────────────────
 
 export function ProfilePage() {
+  const [editProfileOpen, setEditProfileOpen] = useState(false)
   const { data: profile, isLoading: loadingProfile } = useProfile()
   const { data: goals = [], isLoading: loadingGoals } = useGoals()
   const [activeTab, setActiveTab] = useState<TabValue>('meus-dados')
@@ -553,7 +562,17 @@ export function ProfilePage() {
         subtitle="Gerencie seus dados pessoais, metas e preferências."
       />
 
-      <ProfileHeroCard profile={profile} />
+      <ProfileHeroCard
+          profile={profile}
+          onEdit={() => setEditProfileOpen(true)}
+        />
+
+        {editProfileOpen && (
+          <ProfileEditForm
+            profile={profile}
+            onClose={() => setEditProfileOpen(false)}
+          />
+        )}
 
       <SegmentedTabs
         items={TAB_ITEMS}
@@ -591,13 +610,13 @@ export function ProfilePage() {
 
         {activeTab === 'seguranca' && (
           <div className="mt-6">
-            <EmBreve label="Segurança" />
+            <SecurityForm />
           </div>
         )}
 
         {activeTab === 'preferencias' && (
           <div className="mt-6">
-            <EmBreve label="Preferências" />
+            <PreferencesForm profile={profile} />
           </div>
         )}
       </SegmentedTabs>

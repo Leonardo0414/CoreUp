@@ -14,3 +14,16 @@ export function useExercise(id: number | undefined, workoutId?: number) {
     enabled: id !== undefined,
   })
 }
+
+export function useExercises() {
+  return useQuery({
+    queryKey: ['exercises', 'list'],
+    queryFn: async () => {
+      const response = await api.get<
+        ApiResource<Array<{ id: number; name: string }>>
+      >('/exercises')
+
+      return response.data.data
+    },
+  })
+}

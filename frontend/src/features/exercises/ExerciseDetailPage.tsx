@@ -1,3 +1,4 @@
+import { MuscleBody3D } from './components/MuscleBody3D'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Play, ArrowRight } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -300,7 +301,7 @@ export function ExerciseDetailPage() {
             <Card>
               <p className="mb-4 text-sm font-semibold text-text-strong">Mapa muscular</p>
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-                <MuscleMapSVG muscleGroups={exercise.muscle_groups} />
+                <MuscleBody3D muscleGroups={exercise.muscle_groups} version={version} />
                 <div className="flex flex-col gap-3">
                   {primaryMuscles.length > 0 && (
                     <div className="flex items-start gap-2">
@@ -396,7 +397,7 @@ export function ExerciseDetailPage() {
             <Card>
               <p className="mb-4 text-sm font-semibold text-text-strong">Músculos em destaque</p>
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-                <MuscleMapSVG muscleGroups={exercise.muscle_groups} />
+                <MuscleBody3D muscleGroups={exercise.muscle_groups} version={version} />
                 <div className="flex flex-col gap-3">
                   {primaryMuscles.length > 0 && (
                     <div className="flex items-start gap-2">

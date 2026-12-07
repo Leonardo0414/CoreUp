@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import type {
   ApiResource,
@@ -83,5 +83,74 @@ export function useBodyMeasurements() {
   return useQuery({
     queryKey: ['evolution', 'body-measurements'],
     queryFn: () => getBodyMeasurements(50),
+  })
+}
+
+export type BodyMeasurementInput = {
+  measured_at: string
+  weight_kg: number
+  waist_cm: number | null
+  arm_cm: number | null
+  thigh_cm: number | null
+  height_m: number | null
+}
+
+export function useCreateBodyMeasurement() {
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (data: BodyMeasurementInput) => {
+      const response = await api.post<ApiResource<BodyMeasurement>>(
+        '/body-measurements',
+        data
+      )
+      return response.data.data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['evolution'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['profile'] })
+    },
+  })
+}
+
+
+export function useUpdateBodyMeasurement() {
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: number
+      data: BodyMeasurementInput
+    }) => {
+      const response = await api.put<ApiResource<BodyMeasurement>>(
+        `/body-measurements/${id}`,
+        data
+      )
+      return response.data.data
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['evolution'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['profile'] })
+    },
+  })
+}
+
+export function useDeleteBodyMeasurement() {
+  const qc = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await api.delete(`/body-measurements/${id}`)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['evolution'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+      qc.invalidateQueries({ queryKey: ['profile'] })
+    },
   })
 }

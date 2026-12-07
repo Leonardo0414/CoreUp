@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { BodyMeasurementForm } from './BodyMeasurementForm'
 import {
   Activity,
   BarChart3,
@@ -51,14 +53,10 @@ function formatMonthLabel(month: string): string {
   return `${shortMonth}/${shortYear}`
 }
 
-function trendDirection(change: ChangeValue, positive: 'up' | 'down'): TrendDirection {
+function trendDirection(change: ChangeValue, _positive: 'up' | 'down'): TrendDirection {
   if (change.absolute === 0) return 'neutral'
   const increased = change.absolute > 0
-  if (positive === 'up') {
-    return increased ? 'up' : 'down'
-  }
-  // positive === 'down': goal is to decrease, so decrease = success = 'up' arrow
-  return increased ? 'down' : 'up'
+  return increased ? 'up' : 'down'
 }
 
 function trendValue(change: ChangeValue, unit: string): string {
@@ -163,6 +161,8 @@ function HighlightItem({
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export function EvolutionPage() {
+  const [assessmentOpen, setAssessmentOpen] = useState(false)
+  const [editingMeasurement, setEditingMeasurement] = useState<BodyMeasurement | null>(null)
   const { data: overview, isLoading: overviewLoading } = useEvolutionOverview('3m')
   const { data: weightChart, isLoading: weightLoading } = useWeightChart('3m')
   const { data: workoutFreq, isLoading: freqLoading } = useWorkoutFrequency('4w')
@@ -205,6 +205,31 @@ export function EvolutionPage() {
         icon={BarChart3}
         subtitle="Acompanhe seus indicadores, desempenho e histórico de avaliações em um só lugar."
       />
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setAssessmentOpen(true)}
+          className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-blue-700"
+        >
+          + Nova avaliação
+        </button>
+      </div>
+
+      {assessmentOpen && (
+        <BodyMeasurementForm
+          onClose={() => setAssessmentOpen(false)}
+        />
+      )}
+
+
+      {editingMeasurement && (
+        <BodyMeasurementForm
+          key={editingMeasurement.id}
+          measurement={editingMeasurement}
+          onClose={() => setEditingMeasurement(null)}
+        />
+      )}
 
       {isLoading && (
         <p className="text-sm text-text-muted animate-pulse">Carregando dados...</p>
@@ -410,11 +435,16 @@ export function EvolutionPage() {
                         <th className="px-4 py-3 text-right">Coxa (cm)</th>
                         <th className="px-4 py-3 text-right">IMC</th>
                         <th className="px-4 py-3 text-right">Variação de peso</th>
+                    <th className="px-4 py-3 text-right">Ações</th>
                       </tr>
                     </thead>
                     <tbody>
                       {measurements.map((m: BodyMeasurement) => (
-                        <MeasurementRow key={m.id} measurement={m} />
+                        <MeasurementRow
+                      key={m.id}
+                      measurement={m}
+                      onEdit={setEditingMeasurement}
+                    />
                       ))}
                     </tbody>
                   </table>
@@ -490,7 +520,13 @@ export function EvolutionPage() {
 
 // ── MeasurementRow ────────────────────────────────────────────────────────────
 
-function MeasurementRow({ measurement: m }: { measurement: BodyMeasurement }) {
+function MeasurementRow({
+  measurement: m,
+  onEdit,
+}: {
+  measurement: BodyMeasurement
+  onEdit: (measurement: BodyMeasurement) => void
+}) {
   const isLatest = m.is_latest
 
   return (
@@ -534,6 +570,15 @@ function MeasurementRow({ measurement: m }: { measurement: BodyMeasurement }) {
             label={`(${formatSigned(m.weight_change.percent, 1)}%)`}
           />
         )}
+      </td>
+      <td className="px-4 py-3 text-right">
+        <button
+          type="button"
+          onClick={() => onEdit(m)}
+          className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50"
+        >
+          Editar / Excluir
+        </button>
       </td>
     </tr>
   )

@@ -10,8 +10,8 @@ import { ProgressRing } from '../../components/ui/ProgressRing'
 import { Select } from '../../components/ui/Select'
 import { StatCard } from '../../components/ui/StatCard'
 import { formatKcal, formatNumber, formatPercent, formatSigned } from '../../lib/format'
-import type { MealType } from '../../types/api'
-import { useCreateMeal, useMeals, useNutritionSummary } from './api'
+import type { Meal, MealType } from '../../types/api'
+import { useCreateMeal, useUpdateMeal, useDeleteMeal, useMeals, useNutritionSummary } from './api'
 
 const TODAY = new Date().toISOString().slice(0, 10)
 
@@ -59,8 +59,12 @@ export function NutritionPage() {
   const { data: summary } = useNutritionSummary()
   const { data: mealsData } = useMeals(TODAY)
   const createMeal = useCreateMeal()
+  const updateMeal = useUpdateMeal()
+  const deleteMeal = useDeleteMeal()
+  const [editingMeal, setEditingMeal] = useState<Meal | null>(null)
 
   function handleOpen() {
+    setEditingMeal(null)
     setForm(initialForm)
     setFormError(null)
     setModalOpen(true)
@@ -68,6 +72,33 @@ export function NutritionPage() {
 
   function handleClose() {
     setModalOpen(false)
+    setEditingMeal(null)
+  }
+
+  function handleEdit(meal: Meal) {
+    setEditingMeal(meal)
+    setForm({
+      type: meal.type,
+      eaten_on: meal.eaten_on,
+      eaten_at: meal.eaten_at.slice(0, 5),
+      description: meal.description ?? '',
+      calories: String(meal.calories),
+      protein_g: String(meal.protein_g ?? ''),
+      carbs_g: String(meal.carbs_g ?? ''),
+      fat_g: String(meal.fat_g ?? ''),
+    })
+    setFormError(null)
+    setModalOpen(true)
+  }
+
+  async function handleDelete(meal: Meal) {
+    if (!window.confirm('Deseja realmente excluir esta refeição?')) return
+
+    try {
+      await deleteMeal.mutateAsync(meal.id)
+    } catch {
+      window.alert('Não foi possível excluir a refeição.')
+    }
   }
 
   function setField<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -93,7 +124,7 @@ export function NutritionPage() {
     }
 
     try {
-      await createMeal.mutateAsync({
+      const payload = {
         type: form.type as MealType,
         eaten_on: form.eaten_on,
         eaten_at: form.eaten_at,
@@ -102,7 +133,13 @@ export function NutritionPage() {
         protein_g: form.protein_g ? Number(form.protein_g) : undefined,
         carbs_g: form.carbs_g ? Number(form.carbs_g) : undefined,
         fat_g: form.fat_g ? Number(form.fat_g) : undefined,
-      })
+      }
+
+      if (editingMeal) {
+        await updateMeal.mutateAsync({ id: editingMeal.id, data: payload })
+      } else {
+        await createMeal.mutateAsync(payload)
+      }
       handleClose()
     } catch {
       setFormError('Erro ao registrar refeição. Tente novamente.')
@@ -228,7 +265,7 @@ export function NutritionPage() {
               {meals.map((meal) => (
                 <li
                   key={meal.id}
-                  className="flex items-center gap-3 rounded-lg border border-border p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-3"
                 >
                   {meal.image_url && (
                     <img
@@ -238,7 +275,7 @@ export function NutritionPage() {
                     />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-item font-semibold text-text-strong">
+                    <p className="break-words text-item font-semibold text-text-strong">
                       {mealTypeLabels[meal.type]}
                       {meal.description && (
                         <span className="ml-1 font-normal text-text-muted">— {meal.description}</span>
@@ -249,6 +286,24 @@ export function NutritionPage() {
                   <span className="shrink-0 text-item font-semibold text-text-strong">
                     {formatKcal(meal.calories)}
                   </span>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(meal)}
+                        className="rounded-lg border border-blue-200 px-2 py-1 text-xs text-blue-700"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(meal)}
+                        disabled={deleteMeal.isPending}
+                        className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600"
+                      >
+                        Excluir
+                      </button>
+                    </div>
+
                 </li>
               ))}
             </ul>
@@ -266,7 +321,7 @@ export function NutritionPage() {
         >
           <Card className="w-full max-w-lg">
             <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-h2 font-bold text-text-strong">Registrar refeição</h2>
+              <h2 className="text-h2 font-bold text-text-strong">{editingMeal ? 'Editar refeição' : 'Registrar refeição'}</h2>
               <Button variant="icon" size="sm" icon={X} onClick={handleClose} aria-label="Fechar" />
             </div>
 
@@ -383,10 +438,10 @@ export function NutritionPage() {
                   </Button>
                   <Button
                     type="submit"
-                    loading={createMeal.isPending}
+                    loading={createMeal.isPending || updateMeal.isPending}
                   >
-                    Registrar
-                  </Button>
+            {editingMeal ? 'Salvar alterações' : 'Registrar'}
+          </Button>
                 </div>
               </div>
             </form>

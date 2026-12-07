@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, Dumbbell, Search, Target, UtensilsCrossed } from 'lucide-react'
+import { Bell, ChevronDown, Dumbbell, Menu, Search, Target, UtensilsCrossed } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../features/auth/AuthContext'
@@ -211,10 +211,25 @@ function UserMenu() {
   )
 }
 
-export function Topbar() {
+export function Topbar({
+  onMenuClick,
+}: {
+  onMenuClick?: () => void
+}) {
   return (
-    <header className="relative z-10 flex h-18 shrink-0 items-center gap-6 bg-surface px-4 md:px-12">
-      <SearchBar />
+    <header className="relative z-10 flex min-h-18 flex-wrap md:flex-nowrap shrink-0 items-center gap-6 bg-surface px-4 md:px-12 gap-y-3 py-3">
+      <button
+        type="button"
+        aria-label="Abrir menu de navegacao"
+        onClick={onMenuClick}
+        className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-700 md:hidden"
+      >
+        <Menu size={22} aria-hidden />
+      </button>
+
+      <div className="order-3 w-full min-w-0 md:order-none md:flex-1">
+        <SearchBar />
+      </div>
       <div className="ml-auto flex items-center gap-6">
         <button
           type="button"
