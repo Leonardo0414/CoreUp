@@ -1,8 +1,7 @@
-import { api, clearToken, setToken } from '../../lib/api'
+import { api, fetchCsrfCookie } from '../../lib/api'
 import type {
   ApiMessage,
   ApiResource,
-  AuthTokenResponse,
   ForgotPasswordPayload,
   LoginPayload,
   RegisterPayload,
@@ -16,31 +15,29 @@ export async function getMe(): Promise<User> {
 }
 
 export async function register(payload: RegisterPayload): Promise<User> {
-  const response = await api.post<ApiResource<AuthTokenResponse>>('/auth/register', payload)
-  setToken(response.data.data.token)
-  return response.data.data.user
+  await fetchCsrfCookie()
+  const response = await api.post<ApiResource<User>>('/auth/register', payload)
+  return response.data.data
 }
 
 export async function login(payload: LoginPayload): Promise<User> {
-  const response = await api.post<ApiResource<AuthTokenResponse>>('/auth/login', payload)
-  setToken(response.data.data.token)
-  return response.data.data.user
+  await fetchCsrfCookie()
+  const response = await api.post<ApiResource<User>>('/auth/login', payload)
+  return response.data.data
 }
 
 export async function logout(): Promise<void> {
-  try {
-    await api.post('/auth/logout')
-  } finally {
-    clearToken()
-  }
+  await api.post('/auth/logout')
 }
 
 export async function forgotPassword(payload: ForgotPasswordPayload): Promise<ApiMessage> {
+  await fetchCsrfCookie()
   const response = await api.post<ApiMessage>('/auth/forgot-password', payload)
   return response.data
 }
 
 export async function resetPassword(payload: ResetPasswordPayload): Promise<ApiMessage> {
+  await fetchCsrfCookie()
   const response = await api.post<ApiMessage>('/auth/reset-password', payload)
   return response.data
 }

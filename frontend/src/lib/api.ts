@@ -4,56 +4,50 @@ import { queryClient } from './query-client'
 
 const IS_MOCK = import.meta.env.VITE_MOCK === 'true'
 
-const TOKEN_KEY = 'coreup.token'
 const PUBLIC_PATHS = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha']
 const SESSION_PROBE_URL = '/auth/me'
-
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
-}
-
-export function setToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token)
-}
-
-export function clearToken(): void {
-  localStorage.removeItem(TOKEN_KEY)
-}
 
 async function mockAdapter(config: InternalAxiosRequestConfig) {
   const { mockHandle } = await import('./mock-handler')
   const response = mockHandle(config)
-  if (response) {
-    if (response.status >= 400) {
-      return Promise.reject(new axios.AxiosError(`Mock ${response.status}`, undefined, config, null, response))
-    }
-    return response
-  }
+  if (response) return response
   return Promise.reject(new Error(`Mock: rota não mapeada — ${config.url}`))
 }
 
 export const api = axios.create({
   baseURL: IS_MOCK ? '/mock' : `${import.meta.env.VITE_API_URL}/api/v1`,
+  withCredentials: !IS_MOCK,
+  withXSRFToken: !IS_MOCK,
   headers: { Accept: 'application/json' },
   ...(IS_MOCK ? { adapter: mockAdapter } : {}),
 })
 
-api.interceptors.request.use((config) => {
-  const token = getToken()
-  if (token) config.headers.set('Authorization', `Bearer ${token}`)
-  return config
-})
+export function fetchCsrfCookie(): Promise<unknown> {
+  if (IS_MOCK) return Promise.resolve()
+  return axios.get(`${import.meta.env.VITE_API_URL}/sanctum/csrf-cookie`, { withCredentials: true })
+}
 
-api.interceptors.response.use(undefined, (error: AxiosError) => {
-  if (error.response?.status === 401) {
-    clearToken()
-    if (error.config?.url !== SESSION_PROBE_URL && !PUBLIC_PATHS.includes(window.location.pathname)) {
+if (!IS_MOCK) {
+  type RetriableConfig = InternalAxiosRequestConfig & { csrfRetried?: boolean }
+
+  api.interceptors.response.use(undefined, async (error: AxiosError) => {
+    const status = error.response?.status
+    const config = error.config as RetriableConfig | undefined
+
+    if (status === 419 && config && !config.csrfRetried) {
+      config.csrfRetried = true
+      await fetchCsrfCookie()
+      return api.request(config)
+    }
+
+    if (status === 401 && config?.url !== SESSION_PROBE_URL && !PUBLIC_PATHS.includes(window.location.pathname)) {
       queryClient.clear()
       window.location.assign('/login')
     }
-  }
-  return Promise.reject(error)
-})
+
+    return Promise.reject(error)
+  })
+}
 
 export function getValidationErrors(error: unknown): Record<string, string> | null {
   if (!axios.isAxiosError<ValidationErrorBody>(error) || error.response?.status !== 422) return null
@@ -68,8 +62,4 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     return error.response.data.message
   }
   return fallback
-}
-
-export function isUnauthorized(error: unknown): boolean {
-  return axios.isAxiosError(error) && error.response?.status === 401
 }

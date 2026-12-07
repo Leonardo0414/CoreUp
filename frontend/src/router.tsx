@@ -1,12 +1,9 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AuthLayout } from './components/layout/AuthLayout'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { RegisterPage } from './features/auth/RegisterPage'
-import { RequireAdmin } from './features/auth/RequireAdmin'
 import { RequireAuth } from './features/auth/RequireAuth'
-import { ExercisesAdminPage } from './features/admin/ExercisesAdminPage'
-import { MuscleGroupsAdminPage } from './features/admin/MuscleGroupsAdminPage'
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { AppLayout } from './components/layout/AppLayout'
 import { DashboardPage } from './features/dashboard/DashboardPage'
@@ -52,14 +49,6 @@ export const router = createBrowserRouter([
           { path: '/evolucao', element: <EvolutionPage /> },
           { path: '/planejamento', element: <PlanningPage /> },
           { path: '/perfil', element: <ProfilePage /> },
-          {
-            element: <RequireAdmin />,
-            children: [
-              { path: '/admin', element: <Navigate to="/admin/exercicios" replace /> },
-              { path: '/admin/exercicios', element: <ExercisesAdminPage /> },
-              { path: '/admin/musculos', element: <MuscleGroupsAdminPage /> },
-            ],
-          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

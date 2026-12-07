@@ -16,6 +16,7 @@ import type {
   WeightChartPoint,
   WorkoutDetail,
   WorkoutFrequencyPoint,
+  WorkoutSession,
   WorkoutSummary,
   User,
 } from '../types/api'
@@ -28,7 +29,6 @@ export const MOCK_USER: User = {
   avatar_url: null,
   gender: 'female',
   is_premium: true,
-  role: 'admin',
 }
 
 export const MOCK_DASHBOARD: DashboardData = {
@@ -296,6 +296,8 @@ export const MOCK_GOALS: Goal[] = [
   { id: 2, title: 'Reduzir 4 kg de gordura', type: 'lose_fat', target_value: 4.0, is_primary: false, is_continuous: false, due_date: '2027-04-30', achieved_at: null },
   { id: 3, title: 'Melhorar o condicionamento físico', type: 'improve_conditioning', target_value: null, is_primary: false, is_continuous: true, due_date: null, achieved_at: null },
 ]
+
+export const MOCK_ACTIVE_SESSION: WorkoutSession | null = null
 
 export const MOCK_SEARCH_RESULTS: SearchResults = {
   workouts: MOCK_WORKOUTS.map(w => ({ id: w.id, letter: w.letter, name: w.name })),

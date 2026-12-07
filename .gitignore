@@ -19,10 +19,3 @@ docker/db-data/
 # OS
 .DS_Store
 Thumbs.db
-
-# Ambiente
-**/.env
-**/.env.*
-!**/.env.example
-api/.env
-api/**/__pycache__/

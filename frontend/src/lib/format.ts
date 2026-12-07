@@ -41,53 +41,17 @@ export function formatDateShort(iso: string): string {
   return `${date.getDate()} ${month} ${date.getFullYear()}`
 }
 
+export function formatMonthYear(iso: string): string {
+  const text = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(
+    parseIsoDate(iso),
+  )
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60
   if (hours === 0) return `${rest}min`
   if (rest === 0) return `${hours}h`
   return `${hours}h ${rest}min`
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
-function shortMonthName(date: Date): string {
-  return new Intl.DateTimeFormat(LOCALE, { month: 'short' }).format(date).replace('.', '')
-}
-
-/** "2024-12" → "dez/24" */
-export function formatMonthAbbrev(yearMonth: string): string {
-  const [year, month] = yearMonth.split('-').map(Number)
-  return `${shortMonthName(new Date(year, month - 1, 1))}/${String(year).slice(-2)}`
-}
-
-/** Date → "Dezembro de 2026" */
-export function formatMonthYearOf(date: Date): string {
-  return capitalize(new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' }).format(date))
-}
-
-/** Semana iniciando em weekStart → "1 – 7 de dez" */
-export function formatWeekRange(weekStart: Date): string {
-  const weekEnd = new Date(weekStart)
-  weekEnd.setDate(weekEnd.getDate() + 6)
-  return `${weekStart.getDate()} – ${weekEnd.getDate()} de ${shortMonthName(weekEnd)}`
-}
-
-/** "2026-12-05" → "Sábado" */
-export function formatWeekday(iso: string): string {
-  return capitalize(new Intl.DateTimeFormat(LOCALE, { weekday: 'long' }).format(parseIsoDate(iso)))
-}
-
-/** "2026-12-05" → "5 de dez" */
-export function formatDayMonth(iso: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' })
-    .format(parseIsoDate(iso))
-    .replace('.', '')
-}
-
-/** ISO datetime → "14:05" */
-export function formatTime(iso: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }

@@ -1,6 +1,6 @@
 # 11 — Checklist de Qualidade (code review)
 
-> Usar em todo Pull Request das fases de implementação. Não há testes unitários no projeto (decisão do escopo); a verificação é por revisão de código e conferência manual contra as imagens de `projeto/telas/`.
+> Usar em todo Pull Request das fases de implementação. Há testes automatizados PHPUnit para cenários básicos e de isolamento entre usuários; os demais itens exigem conferência manual; a verificação é por revisão de código e conferência manual contra as imagens de `projeto/telas/`.
 
 ## 1. Geral e legibilidade
 

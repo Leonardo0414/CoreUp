@@ -14,7 +14,7 @@ const icons = { up: ArrowUp, down: ArrowDown, check: Check, neutral: null }
 
 export function TrendBadge({ direction, value, label, className }: TrendBadgeProps) {
   const Icon = icons[direction]
-  const positive = direction !== 'neutral'
+  const positive = direction === 'check'
 
   return (
     <span

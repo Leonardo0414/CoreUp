@@ -1,16 +1,16 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import axios from 'axios'
 import { type ReactNode, useMemo } from 'react'
 import type { LoginPayload, RegisterPayload, User } from '../../types/api'
-import { getToken, isUnauthorized } from '../../lib/api'
 import * as authApi from './api'
 import { AuthContext, type AuthContextValue, meQueryKey } from './AuthContext'
 
+
 async function fetchSessionUser(): Promise<User | null> {
-  if (!getToken()) return null
   try {
     return await authApi.getMe()
   } catch (error) {
-    if (isUnauthorized(error)) return null
+    if (axios.isAxiosError(error) && error.response?.status === 401) return null
     throw error
   }
 }

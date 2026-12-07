@@ -24,7 +24,6 @@ import {
   MOCK_WORKOUT_FREQUENCY,
   MOCK_WORKOUTS,
 } from './mock-data'
-import { mockAdminHandle } from './mock-admin'
 
 function ok(data: unknown, config: InternalAxiosRequestConfig): AxiosResponse {
   return { data: { data }, status: 200, statusText: 'OK', headers: {}, config }
@@ -58,10 +57,9 @@ export function mockHandle(config: InternalAxiosRequestConfig): AxiosResponse | 
 
   // Auth
   if (url.includes('/auth/me')) return ok(MOCK_USER, config)
-  if (url.includes('/auth/login') || url.includes('/auth/register')) {
-    return ok({ token: 'mock-token', token_type: 'bearer', user: MOCK_USER }, config)
-  }
-  if (url.includes('/auth/logout')) return { data: '', status: 204, statusText: 'No Content', headers: {}, config }
+  if (url.includes('/auth/login')) return ok(MOCK_USER, config)
+  if (url.includes('/auth/logout')) return ok({ message: 'Logged out' }, config)
+  if (url.includes('/auth/register')) return ok(MOCK_USER, config)
   if (url.includes('/auth/forgot-password')) return ok({ message: 'Email enviado' }, config)
   if (url.includes('/auth/reset-password')) return ok({ message: 'Senha redefinida' }, config)
 
@@ -76,10 +74,6 @@ export function mockHandle(config: InternalAxiosRequestConfig): AxiosResponse | 
   if (url.includes('/workouts')) {
     if (method === 'get') return ok(MOCK_WORKOUTS, config)
   }
-
-  // Admin (catálogo)
-  const adminResponse = mockAdminHandle(config)
-  if (adminResponse) return adminResponse
 
   // Exercises
   if (url.match(/\/exercises\/\d+/)) return ok(MOCK_EXERCISE, config)
@@ -178,6 +172,9 @@ export function mockHandle(config: InternalAxiosRequestConfig): AxiosResponse | 
     }
     return ok(MOCK_GOALS, config)
   }
+
+  // Sanctum
+  if (url.includes('/sanctum/csrf-cookie')) return okRaw('', config)
 
   return null
 }
